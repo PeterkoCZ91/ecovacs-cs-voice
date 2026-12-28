@@ -1,0 +1,25 @@
+[project]
+name = "ecovacs-cs-voice"
+version = "0.2.0"
+description = "Czech voice announcements, EcoRTC WebRTC speaker/mic/video toolkit, read-only Maintenance Mode diagnostics, and Zstd map renderer for Ecovacs DEEBOT (Kepler / X9+)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "aiortc>=1.10.0",
+    "av>=12.0.0",
+    "edge-tts>=6.1.0",
+    "numpy>=1.26.0",
+    "paho-mqtt>=2.0.0",
+]
+
+[project.optional-dependencies]
+assistant = ["faster-whisper>=1.0.0"]
+teleop = ["aiohttp>=3.9.0", "pillow>=10.0.0"]
+
+[tool.setuptools]
+py-modules = ["ecortc_client", "ecortc_diag", "ecortc_lang", "ecortc_login", "ecortc_map_svg", "ecortc_speak", "ecortc_status_announcer", "ecortc_teleop", "ecortc_token_watch", "ecortc_voice_assistant"]
+packages = ["lang"]
+
+[tool.setuptools.package-data]
+lang = ["*.json"]

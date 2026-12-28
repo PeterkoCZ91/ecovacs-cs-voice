@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-450.0 -5250.0 6700.0 5700.0" width="720" height="613">
+  <rect x="-450.0" y="-5250.0" width="6700.0" height="5700.0" fill="#0f172a"/>
+  <polygon points="0.0,-0.0 2800.0,-0.0 2800.0,-2400.0 0.0,-2400.0" fill="#1e3a5f" fill-opacity="0.72" stroke="#e2e8f0" stroke-width="40.2" stroke-linejoin="round"/>
+  <polygon points="2800.0,-0.0 5800.0,-0.0 5800.0,-4800.0 2800.0,-4800.0" fill="#254b4e" fill-opacity="0.72" stroke="#e2e8f0" stroke-width="40.2" stroke-linejoin="round"/>
+  <polygon points="0.0,-2400.0 2800.0,-2400.0 2800.0,-4800.0 0.0,-4800.0" fill="#3d3556" fill-opacity="0.72" stroke="#e2e8f0" stroke-width="40.2" stroke-linejoin="round"/>
+  <polygon points="3300.0,-1400.0 3300.0,-2900.0 5200.0,-2900.0 5200.0,-1400.0" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="24.1" stroke-dasharray="80,40"/>
+  <polygon points="300.0,-3200.0 1800.0,-3200.0 1800.0,-4500.0 300.0,-4500.0" fill="#f59e0b" fill-opacity="0.38" stroke="#f59e0b" stroke-width="20.1" stroke-linejoin="round"/>
+  <text x="1400.0" y="-1200.0" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" stroke="#0f172a" stroke-width="26.3" paint-order="stroke" font-family="system-ui, sans-serif" font-size="187.6" font-weight="600">Kuchyně</text>
+  <text x="4300.0" y="-2400.0" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" stroke="#0f172a" stroke-width="26.3" paint-order="stroke" font-family="system-ui, sans-serif" font-size="187.6" font-weight="600">Obývák</text>
+  <text x="1400.0" y="-3600.0" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" stroke="#0f172a" stroke-width="26.3" paint-order="stroke" font-family="system-ui, sans-serif" font-size="187.6" font-weight="600">Ložnice</text>
+</svg>

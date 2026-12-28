@@ -1,0 +1,2 @@
+# Optional, only for ecortc_login.py. Needs Python 3.14+. Note: deebot-client is GPL-3.0-or-later.
+deebot-client>=18.9.0

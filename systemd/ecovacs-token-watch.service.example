@@ -1,0 +1,6 @@
+[Unit]
+Description=Check Ecovacs JWT token expiry
+
+[Service]
+Type=oneshot
+ExecStart="/path/to/ecovacs-cs-voice/.venv/bin/python" /path/to/ecovacs-cs-voice/ecortc_token_watch.py --token-file /path/to/ecovacs-cs-voice/token.txt --warn-hours 48

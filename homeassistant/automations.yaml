@@ -1,0 +1,122 @@
+# Ready-to-use Home Assistant automations (Czech Assist voice commands + dock watchdog)
+# Replace vacuum.my_deebot and sensor.my_deebot_* with your actual entity IDs.
+
+- id: deebot_cs_assist_commands
+  alias: "Hlas: české povely pro vysavač"
+  description: "České povely pro Home Assistant Assist (DEEBOT X9 Pro Omni / Kepler)."
+  triggers:
+    - trigger: conversation
+      id: start
+      command:
+        - "[ahoj ](robote|vysavači) (spusť|zapni|začni) [úklid]"
+        - "[prosím ](spusť|zapni|začni) [robotický] vysavač"
+    - trigger: conversation
+      id: pause
+      command:
+        - "[ahoj ](robote|vysavači) (zastav|pozastav) [úklid]"
+        - "[prosím ](zastav|pozastav) [robotický] vysavač"
+    - trigger: conversation
+      id: dock
+      command:
+        - "[ahoj ](robote|vysavači) (vrať se|jeď) do stanice"
+        - "[prosím ]vrať [robotický] vysavač do stanice"
+    - trigger: conversation
+      id: locate
+      command:
+        - "[ahoj ](robote|vysavači) kde jsi"
+        - "[prosím ]najdi [robotický] vysavač"
+    - trigger: conversation
+      id: status
+      command:
+        - "[ahoj ](robote|vysavači) jaký je stav"
+        - "[prosím ]řekni stav [robotického] vysavače"
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: start
+          sequence:
+            - action: vacuum.start
+              target:
+                entity_id: vacuum.my_deebot
+            - set_conversation_response: "Rozumím. Spouštím úklid."
+        - conditions:
+            - condition: trigger
+              id: pause
+          sequence:
+            - action: vacuum.pause
+              target:
+                entity_id: vacuum.my_deebot
+            - set_conversation_response: "Rozumím. Úklid je pozastaven."
+        - conditions:
+            - condition: trigger
+              id: dock
+          sequence:
+            - action: vacuum.return_to_base
+              target:
+                entity_id: vacuum.my_deebot
+            - set_conversation_response: "Rozumím. Vysavač se vrací do stanice."
+        - conditions:
+            - condition: trigger
+              id: locate
+          sequence:
+            - action: vacuum.locate
+              target:
+                entity_id: vacuum.my_deebot
+            - set_conversation_response: "Hledám vysavač."
+        - conditions:
+            - condition: trigger
+              id: status
+          sequence:
+            - set_conversation_response: >-
+                {% set stav = states('vacuum.my_deebot') %}
+                {% set chyba = states('sensor.my_deebot_error') %}
+                {% set stanice = states('sensor.my_deebot_station_state') %}
+                {% set baterie = states('sensor.my_deebot_battery') | int(0) %}
+                {% set filtr = states('sensor.my_deebot_filter_lifespan') | float(100) %}
+                {% if chyba not in ['0', 'no_error', 'unknown', 'unavailable'] %}
+                  Pozor, vysavač hlásí chybu číslo {{ chyba }}.
+                {% elif stav == 'cleaning' %}
+                  Vysavač právě uklízí, baterie je na {{ baterie }} procentech.
+                {% elif stav == 'paused' %}
+                  Úklid je pozastaven, baterie je na {{ baterie }} procentech.
+                {% elif stav == 'returning' or stanice == 'goCharging' %}
+                  Vysavač se vrací do stanice, baterie je na {{ baterie }} procentech.
+                {% elif stanice == 'washing' %}
+                  Vysavač je ve stanici a pere mop.
+                {% elif stanice == 'drying' %}
+                  Vysavač je ve stanici a suší mop.
+                {% elif stanice == 'emptying' %}
+                  Vysavač je ve stanici a vyprazdňuje prachový sáček.
+                {% elif stav == 'docked' and filtr <= 20 %}
+                  Vysavač je ve stanici, baterie {{ baterie }} procent. Brzy bude potřeba vyčistit filtr ({{ filtr | round(0) | int }} procent).
+                {% elif stav == 'docked' %}
+                  Vysavač je ve stanici a je v pořádku, baterie {{ baterie }} procent.
+                {% else %}
+                  Aktuální stav vysavače je {{ stav }}, baterie {{ baterie }} procent.
+                {% endif %}
+  mode: single
+
+- id: deebot_not_docked_watchdog
+  alias: "DEEBOT: Not docked watchdog"
+  description: "Creates a persistent notification when the robot stays idle outside dock for 30 min or in error for 5 min."
+  triggers:
+    - trigger: state
+      entity_id: vacuum.my_deebot
+      to: idle
+      for: "00:30:00"
+    - trigger: state
+      entity_id: vacuum.my_deebot
+      to: error
+      for: "00:05:00"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: "DEEBOT: not docked"
+        message: >-
+          State={{ states('vacuum.my_deebot') }},
+          battery={{ states('sensor.my_deebot_battery') }}%,
+          station={{ states('sensor.my_deebot_station_state') }},
+          error={{ states('sensor.my_deebot_error') }}.
+  mode: single

@@ -1,0 +1,18 @@
+[Unit]
+Description=Ecovacs DEEBOT Czech status announcer (EcoRTC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/ecovacs-cs-voice
+Environment=PYTHONUNBUFFERED=1
+# Replace EID/ER with your robot's values; optionally add --quiet-hours 22:00-07:00. --no-video keeps the camera off
+ExecStart="/path/to/ecovacs-cs-voice/.venv/bin/python" -u ecortc_status_announcer.py --eid 00000000-0000-0000-0000-000000000000 --er xxxxxxxx --poll-seconds 5 --no-video --token-file /path/to/ecovacs-cs-voice/token.txt
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

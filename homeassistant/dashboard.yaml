@@ -1,0 +1,46 @@
+# Minimal Lovelace dashboard card for Ecovacs DEEBOT X9 Pro Omni
+# Replace vacuum.my_deebot and sensor.my_deebot_* with your actual entity IDs.
+
+type: vertical-stack
+cards:
+  - type: tile
+    entity: vacuum.my_deebot
+    features:
+      - type: vacuum-commands
+        commands:
+          - start_pause
+          - return_home
+          - locate
+  - type: entities
+    title: Telemetry
+    entities:
+      - entity: sensor.my_deebot_battery
+      - entity: sensor.my_deebot_station_state
+      - entity: sensor.my_deebot_error
+      - entity: sensor.my_deebot_rssi_wifi
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: button
+        name: Wash Mop
+        icon: mdi:water-sync
+        tap_action:
+          action: call-service
+          service: script.deebot_station_wash
+      - type: button
+        name: Dry Mop
+        icon: mdi:fan
+        tap_action:
+          action: call-service
+          service: script.deebot_station_dry
+      - type: button
+        name: Empty Dust
+        icon: mdi:delete-empty
+        tap_action:
+          action: call-service
+          service: script.deebot_station_empty
+  - type: picture-entity
+    entity: image.my_deebot_map
+    show_state: false
+    show_name: false

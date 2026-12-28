@@ -1,0 +1,160 @@
+# Ready-to-use Home Assistant scripts for Ecovacs DEEBOT X9 Pro Omni (ilt3k8)
+# Replace vacuum.my_deebot and room IDs with your actual entity and map room IDs.
+
+deebot_clean_room:
+  alias: "DEEBOT: Clean single room (clean_V2 freeClean)"
+  fields:
+    room_id:
+      description: "Map room ID (see vacuum entity attributes)"
+      example: 0
+    passes:
+      description: "Number of cleaning passes"
+      default: 1
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: clean_V2
+        params:
+          act: start
+          content:
+            type: freeClean
+            value: "{{ passes | default(1) }},{{ room_id }}"
+
+deebot_locate:
+  alias: "DEEBOT: Play locate sound (sid=30)"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: playSound
+        params:
+          sid: 30
+          count: 1
+
+deebot_set_volume:
+  alias: "DEEBOT: Set speaker volume (0-10)"
+  fields:
+    volume:
+      default: 3
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setVolume
+        params:
+          volume: "{{ volume | int(3) }}"
+
+deebot_mop_extend_on:
+  alias: "DEEBOT: Enable mop extend"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setMopExpandState
+        params:
+          enable: 1
+
+deebot_mop_extend_off:
+  alias: "DEEBOT: Disable mop extend"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setMopExpandState
+        params:
+          enable: 0
+
+deebot_station_wash:
+  alias: "DEEBOT: Station wash mop"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: stationAction
+        params:
+          act: 1
+          type: 4
+
+deebot_station_dry:
+  alias: "DEEBOT: Station dry mop"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: stationAction
+        params:
+          act: 1
+          type: 2
+
+deebot_station_empty:
+  alias: "DEEBOT: Station auto-empty dustbin"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: stationAction
+        params:
+          act: 1
+          type: 1
+
+deebot_drying_duration:
+  alias: "DEEBOT: Set drying duration (120/180/240 min)"
+  fields:
+    minutes:
+      default: 120
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setDryingDuration
+        params:
+          duration: "{{ minutes | int(120) }}"
+
+deebot_wash_mode_smart_temp:
+  alias: "DEEBOT: Set mop wash to Intelligent Temp Control (mode=3)"
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setWashInfo
+        params:
+          mode: 3
+
+deebot_work_mode:
+  alias: "DEEBOT: Set work mode (0=Vac+Mop, 1=Vac, 2=Mop, 3=MopAfterVac)"
+  fields:
+    mode:
+      default: 0
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setWorkMode
+        params:
+          mode: "{{ mode | int(0) }}"
+
+deebot_child_lock:
+  alias: "DEEBOT: Toggle child lock"
+  fields:
+    enable:
+      default: 0
+  sequence:
+    - action: vacuum.send_command
+      target:
+        entity_id: vacuum.my_deebot
+      data:
+        command: setChildLock
+        params:
+          "on": "{{ enable | int(0) }}"

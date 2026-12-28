@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile check
+        run: python -m py_compile ecortc_lang.py ecortc_speak.py ecortc_status_announcer.py ecortc_voice_assistant.py ecortc_diag.py ecortc_map_svg.py ecortc_client.py ecortc_teleop.py ecortc_token_watch.py ecortc_login.py tests/test_login.py tests/test_announcer.py tests/test_lang.py tests/test_voice_assistant.py tests/test_diag.py tests/test_map_svg.py tests/test_token_watch.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v

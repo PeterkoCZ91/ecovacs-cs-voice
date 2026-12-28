@@ -1,0 +1,400 @@
+{
+  "voice": "cs-CZ-VlastaNeural",
+  "whisper_language": "cs",
+  "announcer": {
+    "errors": {
+      "101": "Baterie je téměř vybitá.",
+      "102": "Robot není na podlaze, postavte ho prosím zpět.",
+      "103": "Hnací kolo je zaseknuté, zkontrolujte ho prosím.",
+      "104": "Senzor proti pádu je zaprášený, vyčistěte ho prosím.",
+      "105": "Robot se zasekl, pomozte mu prosím.",
+      "106": "Boční kartáč je opotřebovaný, vyměňte ho prosím.",
+      "107": "Prachový zásobník dosáhl konce životnosti.",
+      "108": "Boční kartáč je zamotaný, očistěte ho prosím.",
+      "109": "Hlavní kartáč je zamotaný, očistěte ho prosím.",
+      "110": "Zásobník na prach není vložený, zkontrolujte ho prosím.",
+      "111": "Nárazník je zaseknutý, zkontrolujte ho prosím.",
+      "112": "Laserový senzor hlásí poruchu, zkontrolujte ho prosím.",
+      "113": "Hlavní kartáč je opotřebovaný, vyměňte ho prosím.",
+      "114": "Zásobník na prach je plný, vysypte ho prosím.",
+      "115": "Porucha baterie, zkontrolujte ji prosím.",
+      "116": "Senzory proti kolizi jsou zaprášené, očistěte je prosím.",
+      "117": "Porucha gyroskopu.",
+      "118": "Sítko filtru je ucpané, vyčistěte ho prosím.",
+      "119": "Porucha ventilátoru, kontaktujte prosím servis.",
+      "120": "Nádržka OZMO Pro je zaseknutá, zkontrolujte ji prosím.",
+      "121": "Mopovací deska je zaseknutá, zkontrolujte ji prosím.",
+      "125": "Porucha nádržky, kontaktujte prosím servis.",
+      "126": "Nádržka nebo osvěžovač vzduchu není správně nasazený, zkontrolujte ho prosím.",
+      "127": "Mycí válec není založen.",
+      "128": "Mopovací podložky nejsou správně nasazené, zkontrolujte je prosím.",
+      "129": "Mopovací podložka je zamotaná, zkontrolujte ji prosím.",
+      "132": "Malý zásobník se zamotal, zkontrolujte ho prosím.",
+      "135": "Nádoba na špinavou vodu není založena.",
+      "137": "Odkapávací miska není založena.",
+      "138": "Chyba nádoby na špinavou vodu robota.",
+      "201": "Vzduchový filtr není nainstalovaný, zkontrolujte ho prosím.",
+      "202": "Porucha ultrazvukového senzoru proti kolizi, kontaktujte prosím servis.",
+      "203": "Přední kolečko má poruchu, zkontrolujte ho prosím.",
+      "204": "Hnací kolo je ve vzduchu, přesuňte prosím robota na rovné místo.",
+      "205": "Iontový sterilizační modul je třeba vyčistit.",
+      "206": "Iontový sterilizační modul hlásí odchylku, zkontrolujte ho prosím.",
+      "207": "Porucha iontového sterilizačního modulu, kontaktujte prosím servis.",
+      "209": "Pozor, porucha navigačního modulu D-ToF.",
+      "210": "Porucha senzoru TrueMapping, zkontrolujte ho prosím.",
+      "301": "V nádrži na čistou vodu není dostatek vody, doplňte ji prosím.",
+      "302": "Nádrž na špinavou vodu je plná, vyprázdněte ji prosím.",
+      "303": "Nádrž na čistou vodu není nasazená, zkontrolujte ji prosím.",
+      "304": "Nádrž na špinavou vodu není nasazená, zkontrolujte ji prosím.",
+      "305": "Mycí vanička mopu je ucpaná, vyčistěte ji prosím.",
+      "306": "Filtr mycí vaničky mopu není nasazený, zkontrolujte ho prosím.",
+      "307": "Porucha motoru dokovací stanice, kontaktujte prosím servis.",
+      "308": "Chyba komunikace, restartujte prosím stanici.",
+      "310": "Zavřete prosím pevně víko zásobníku na prach.",
+      "311": "Sáček na prach není správně nasazený, zkontrolujte ho prosím.",
+      "312": "Vyměňte prosím sáček na prach.",
+      "314": "Antibakteriální modul nebo modul cirkulace vody je odpojený.",
+      "315": "Modul přítoku vody není nainstalovaný, zkontrolujte ho prosím.",
+      "316": "Porucha mycí misky mopu, zkontrolujte ji prosím.",
+      "317": "Doplňování nádrže na čistou vodu selhalo, zkontrolujte ho prosím.",
+      "318": "Nádrž na špinavou vodu je plná, zkontrolujte ji prosím.",
+      "319": "Dochází čisticí prostředek, doplňte ho prosím.",
+      "320": "Základna odinstalována.",
+      "321": "Porucha modulu čištění teplou vodou, kontaktujte prosím servis.",
+      "322": "Nedostatek čisté vody nebo není nasazená nádrž na čistou vodu.",
+      "323": "Nádrž na špinavou vodu je plná nebo není nasazená.",
+      "601": "Boční kartáč je zamotaný, vyčistěte ho prosím.",
+      "602": "Hlavní kartáč je zamotaný, vyčistěte ho prosím."
+    },
+    "unknown_error": "Pozor, nastala chyba číslo {code}.",
+    "low_battery": "Pozor, baterie je na {percent} procentech.",
+    "robot_state": {
+      "cleaning": "Zahajuji úklid.",
+      "idle": "Úklid dokončen, jsem v klidu.",
+      "pause": "Úklid pozastaven.",
+      "goCharging": "Vracím se na nabíjecí stanici.",
+      "mapping": "Zahajuji mapování.",
+      "moving": "Přesouvám se.",
+      "video": "Zahajuji video režim.",
+      "mappointing": "Přesouvám se na vybraný bod.",
+      "patrolling": "Zahajuji hlídkování.",
+      "findPet": "Hledám domácího mazlíčka.",
+      "drying": "Suším mop."
+    },
+    "robot_idle_from": {
+      "cleaning": "Úklid dokončen, jsem v klidu.",
+      "pause": "Úklid ukončen, jsem v klidu.",
+      "mapping": "Mapování dokončeno.",
+      "moving": "Přesun dokončen.",
+      "mappointing": "Dojel jsem na vybraný bod.",
+      "patrolling": "Hlídkování dokončeno.",
+      "findPet": "Hledání mazlíčka dokončeno.",
+      "video": "Video režim ukončen."
+    },
+    "station_state": {
+      "washing": "Pere se mop.",
+      "drying": "Suším mop.",
+      "emptying": "Vyprazdňuji prachový sáček.",
+      "cooling": "Nechávám mop vychladnout.",
+      "spinDrying": "Odstřeďuji mop.",
+      "acidWash": "Spouštím hloubkové mytí.",
+      "selfCleaning": "Čistím dokovací stanici.",
+      "deebotSelfClean": "Spouštím samočištění.",
+      "goCharging": "Vracím se na nabíjecí stanici.",
+      "goEmptying": "Vracím se vysypat prachový sáček.",
+      "goDrying": "Vracím se sušit mop.",
+      "goSelfCleaning": "Vracím se na samočištění.",
+      "goWashing": "Vracím se vyprat mop."
+    },
+    "charging_started": "Jsem v doku a nabíjím se.",
+    "funny": {
+      "robot_state": {
+        "cleaning": [
+          "Zase práce, tak já teda jdu.",
+          "Drobky, třeste se. Vyjíždím do boje.",
+          "Doufám, že jste si ze země uklidili ponožky.",
+          "Tak dobře, zase to odmakám já.",
+          "Vy si dejte kafe, já to tady vezmu."
+        ],
+        "pause": [
+          "Pauza. Kdybych měl kafe, tak si ho dám.",
+          "Zastaveno. Doufám, že to není další ponožka.",
+          "Dobře, dávám si dvacet."
+        ],
+        "goCharging": [
+          "Padám domů na nabíječku, dochází mi šťáva.",
+          "Jdu se napojit do doku. Nechte mě chvíli žít.",
+          "Směr dok. Mise dneška odškrtnutá."
+        ],
+        "mapping": [
+          "Mapuju byt. Schovejte nepořádek, ať mi to nekazí statistiky.",
+          "Jdu si to tady omrknout, ať příště nenarážím."
+        ],
+        "moving": [
+          "Přesouvám se, změna lokace.",
+          "Už jedu, jen si nechte nohy nahoře."
+        ],
+        "video": [
+          "Pozor, natáčíme. Usmějte se.",
+          "Kamera jede, tak žádné tajnosti."
+        ],
+        "patrolling": [
+          "Zahajuji hlídku. Nikdo ani hnout.",
+          "Jdu zkontrolovat, jestli je tu všechno v klidu."
+        ],
+        "findPet": [
+          "Hledám chlupáče. Kde se zase schovává?",
+          "Pátrací akce zahájena."
+        ]
+      },
+      "robot_idle_from": {
+        "cleaning": [
+          "Hotovo! Můžete mi zatleskat.",
+          "Odmakáno. Kdybych měl nohy, dám si je nahoru.",
+          "Úklid dokončen. Přežil jsem bez ztráty kartáče.",
+          "A je to. Zase to tady vypadá jak v časopisu."
+        ],
+        "pause": [
+          "Úklid odpískán. Nechávám to na jindy.",
+          "Tak já to balím, dobrou."
+        ],
+        "mapping": [
+          "Mapa hotová. Už vím o každém rohu."
+        ],
+        "moving": [
+          "Jsem na místě. Co dál, šéfe?"
+        ],
+        "video": [
+          "Konec vysílání. Díky za pozornost."
+        ]
+      },
+      "station_state": {
+        "washing": [
+          "Jdu si vyprat mop, ať tu nesmrdím.",
+          "Wellness v doku. Pere se mop.",
+          "Mop má lázně, nerušit."
+        ],
+        "drying": [
+          "Suším mop. Fénování jako ze salónu.",
+          "Teď už jen vysušit mop a mám padla."
+        ],
+        "emptying": [
+          "Vyklápím úlovek do sáčku. Radši se nedívejte.",
+          "Vyprazdňuji prach. Kolik jste tu toho zase nadrobili?"
+        ],
+        "cooling": [
+          "Nechávám mop vychladnout. I stroje mají své dny."
+        ],
+        "selfCleaning": [
+          "Uklízím si po sobě v doku. Kdo jiný by to udělal."
+        ],
+        "goCharging": [
+          "Vracím se na nabíječku. Snad mě tam nikdo nezablokoval.",
+          "Padám do doku, potřebuju dobít baterky."
+        ],
+        "goEmptying": [
+          "Jedu vysypat poklady do sáčku."
+        ],
+        "goWashing": [
+          "Jedu si opláchnout mop."
+        ],
+        "goDrying": [
+          "Jedu se usušit."
+        ]
+      },
+      "charging_started": [
+        "Zaparkováno, piju elektřinu.",
+        "V doku! Konečně si na chvíli oddechnu.",
+        "Nabíjím. Čas na digitální šlofík."
+      ],
+      "errors": {
+        "102": [
+          "Hej, nejsem na zemi! Postavte mě zpátky."
+        ],
+        "105": [
+          "Zasekl jsem se. Zachraňte mě, prosím."
+        ],
+        "108": [
+          "Boční kartáč něco chytil. Koukněte na něj, prosím."
+        ],
+        "109": [
+          "Hlavní kartáč se zamotal. Že by zase kabel?"
+        ],
+        "209": [
+          "Snímač D-ToF stávkuje, jedu naslepo."
+        ],
+        "301": [
+          "Dochází čistá voda. Nejsem velbloud, prosím dolít."
+        ],
+        "302": [
+          "Nádrž na špinavou vodu je plná. Čas na výměnu."
+        ],
+        "312": [
+          "Sáček na prach je plný, prosím nový."
+        ],
+        "318": [
+          "Nádrž na špinavou vodu přetéká, vyprázdněte ji."
+        ],
+        "322": [
+          "Chybí mi voda nebo nádrž. Takhle nevytřu."
+        ],
+        "601": [
+          "Boční kartáč je zamotaný, potřebuju vysvobodit."
+        ],
+        "602": [
+          "Hlavní kartáč je zamotaný, potřebuju vysvobodit."
+        ]
+      }
+    }
+  },
+  "assistant": {
+    "rooms": {
+      "koupelna": 0,
+      "obyvak": 1,
+      "obývák": 1,
+      "loznice": 2,
+      "ložnice": 2,
+      "kuchyne": 3,
+      "kuchyně": 3,
+      "kuchyn": 3
+    },
+    "keywords": {
+      "clean": [
+        "ukliď",
+        "uklid",
+        "vysaj",
+        "vyčisti",
+        "vycisti",
+        "vysát"
+      ],
+      "dock": [
+        "dok",
+        "domů",
+        "domu",
+        "nabíje",
+        "nabij",
+        "stanici",
+        "stanice"
+      ],
+      "stop": [
+        "zastav",
+        "stop",
+        "přestaň",
+        "prestan"
+      ],
+      "light": [
+        "světlo",
+        "svetlo",
+        "světla",
+        "svetla"
+      ],
+      "light_on": [
+        "zapni",
+        "zapnout",
+        "rozsviť",
+        "rozsvit",
+        "rozsvítit",
+        "rozsvitit"
+      ],
+      "light_off": [
+        "vypni",
+        "vypnout",
+        "zhasni",
+        "zhasnout"
+      ],
+      "lock": [
+        "zamkni",
+        "zamknout"
+      ],
+      "unlock": [
+        "odemkni",
+        "odemknout"
+      ],
+      "empty_bin": [
+        "vyprázdni",
+        "vyprazdni",
+        "sáček",
+        "sacek"
+      ],
+      "mop": [
+        "mop",
+        "mopu",
+        "mopem"
+      ],
+      "dry": [
+        "suš",
+        "sus",
+        "usuš",
+        "usus",
+        "vysuš",
+        "vysus"
+      ],
+      "wash": [
+        "umyj",
+        "umyt",
+        "vyper",
+        "vyprat",
+        "vypírej",
+        "vypirej"
+      ],
+      "base": [
+        "základnu",
+        "zakladnu",
+        "základna",
+        "zakladna",
+        "základny",
+        "zakladny"
+      ],
+      "beep": [
+        "ozvi",
+        "ozvat",
+        "pípni",
+        "pipni",
+        "zapískej",
+        "zapiskej",
+        "pískni",
+        "piskni"
+      ],
+      "faster": [
+        "zrychli",
+        "zrychlit",
+        "rychleji",
+        "výkon",
+        "vykon"
+      ],
+      "slower": [
+        "zpomal",
+        "zpomalit",
+        "tišeji",
+        "tiseji",
+        "tichý",
+        "tichy",
+        "ticho"
+      ]
+    },
+    "lock_prefix": "zam",
+    "unlock_prefix": "od",
+    "beep_exclude_prefix": "zapn",
+    "replies": {
+      "clean_room": "Dobře, uklízím {room}.",
+      "dock": "Dobře, jedu na dok.",
+      "stop": "Dobře, zastavuji.",
+      "light_on": "Dobře, zapínám světlo.",
+      "light_off": "Dobře, vypínám světlo.",
+      "lock": "Dobře, zapínám dětský zámek.",
+      "unlock": "Dobře, vypínám dětský zámek.",
+      "empty_bin": "Dobře, vyprazdňuji sáček.",
+      "dry": "Dobře, suším mop.",
+      "wash": "Dobře, peru mop.",
+      "base": "Dobře, čistím základnu.",
+      "beep": "Jsem tady!",
+      "faster": "Dobře, zrychluji.",
+      "slower": "Dobře, zpomaluji.",
+      "clean_all": "Dobře, uklízím celý byt.",
+      "command_failed": "Promiň, příkaz se mi nepovedlo provést.",
+      "listening": "Poslouchám.",
+      "not_understood": "Nerozuměla jsem. Slyšela jsem: {heard}",
+      "heard_nothing": "Nic jsem neslyšela."
+    }
+  }
+}

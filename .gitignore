@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+tts_cache/
+token.txt
+mitm/
+.env
+*.wav
+*.mp3
+*.log
+*.pcap
+account.json
