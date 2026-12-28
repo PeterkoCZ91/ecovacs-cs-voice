@@ -1,0 +1,379 @@
+{
+  "voice": "en-US-JennyNeural",
+  "whisper_language": "en",
+  "announcer": {
+    "errors": {
+      "101": "Battery is critically low.",
+      "102": "The robot is off the floor. Please put it back down.",
+      "103": "Driving wheel is stuck. Please check it.",
+      "104": "Anti-drop sensors are dusty. Please clean them.",
+      "105": "The robot is stuck. Please help free it.",
+      "106": "Side brush is worn out. Please replace it.",
+      "107": "Dustbin has reached the end of its service life.",
+      "108": "Side brush is tangled. Please clean it.",
+      "109": "Main brush is tangled. Please clean it.",
+      "110": "Dustbin is not installed. Please check it.",
+      "111": "Bumper is stuck. Please check it.",
+      "112": "Laser sensor error. Please check it.",
+      "113": "Main brush is worn out. Please replace it.",
+      "114": "Dustbin is full. Please empty it.",
+      "115": "Battery fault. Please check the battery.",
+      "116": "Anti-collision sensors are dusty. Please clean them.",
+      "117": "Gyroscope error.",
+      "118": "Filter screen is clogged. Please clean it.",
+      "119": "Fan motor error. Please contact support.",
+      "120": "OZMO Pro reservoir is stuck. Please check it.",
+      "121": "Mopping plate is stuck. Please check it.",
+      "125": "Water reservoir error. Please contact support.",
+      "126": "Reservoir or air freshener is not installed properly. Please check it.",
+      "127": "Roller mop is not installed.",
+      "128": "Mopping pads are not installed properly. Please check them.",
+      "129": "Mopping pad is tangled. Please check it.",
+      "132": "Small dustbin is tangled. Please check it.",
+      "135": "Dirty water container is not installed.",
+      "137": "Drip tray is not installed.",
+      "138": "Robot dirty water container error.",
+      "201": "Air filter is not installed. Please check it.",
+      "202": "Ultrasonic anti-collision sensor error. Please contact support.",
+      "203": "Front caster wheel error. Please check it.",
+      "204": "Driving wheel is suspended. Please move the robot to a flat surface.",
+      "205": "Ion sterilization module needs cleaning.",
+      "206": "Ion sterilization module reports an abnormality. Please check it.",
+      "207": "Ion sterilization module error. Please contact support.",
+      "209": "Warning: D-ToF navigation module error.",
+      "210": "TrueMapping sensor error. Please check it.",
+      "301": "Clean water tank is low. Please refill it.",
+      "302": "Dirty water tank is full. Please empty it.",
+      "303": "Clean water tank is not installed. Please check it.",
+      "304": "Dirty water tank is not installed. Please check it.",
+      "305": "Mop washing tray is clogged. Please clean it.",
+      "306": "Mop washing tray filter is not installed. Please check it.",
+      "307": "Docking station motor error. Please contact support.",
+      "308": "Communication error. Please restart the station.",
+      "310": "Please close the dustbin cover firmly.",
+      "311": "Dust bag is not installed properly. Please check it.",
+      "312": "Please replace the dust bag.",
+      "314": "Antibacterial or water circulation module is disconnected.",
+      "315": "Water inlet module is not installed. Please check it.",
+      "316": "Mop washing tray error. Please check it.",
+      "317": "Failed to refill the clean water tank. Please check it.",
+      "318": "Dirty water tank is full. Please check it.",
+      "319": "Cleaning solution is running low. Please refill it.",
+      "320": "Base station uninstalled.",
+      "321": "Hot-water cleaning module error. Please contact support.",
+      "322": "Clean water is low or the clean water tank is missing.",
+      "323": "Dirty water tank is full or not installed.",
+      "601": "Side brush is tangled. Please clean it.",
+      "602": "Main brush is tangled. Please clean it."
+    },
+    "unknown_error": "Attention, error code {code} occurred.",
+    "low_battery": "Attention, battery is at {percent} percent.",
+    "robot_state": {
+      "cleaning": "Starting cleaning.",
+      "idle": "Cleaning finished, I am idle.",
+      "pause": "Cleaning paused.",
+      "goCharging": "Returning to the charging dock.",
+      "mapping": "Starting mapping.",
+      "moving": "Moving.",
+      "video": "Starting video mode.",
+      "mappointing": "Moving to the selected point.",
+      "patrolling": "Starting patrol.",
+      "findPet": "Looking for your pet.",
+      "drying": "Drying the mop."
+    },
+    "robot_idle_from": {
+      "cleaning": "Cleaning finished, I am idle.",
+      "pause": "Cleaning stopped, I am idle.",
+      "mapping": "Mapping finished.",
+      "moving": "Move completed.",
+      "mappointing": "Arrived at the selected point.",
+      "patrolling": "Patrol finished.",
+      "findPet": "Pet search finished.",
+      "video": "Video mode ended."
+    },
+    "station_state": {
+      "washing": "Washing the mop.",
+      "drying": "Drying the mop.",
+      "emptying": "Emptying the dust bag.",
+      "cooling": "Letting the mop cool down.",
+      "spinDrying": "Spin-drying the mop.",
+      "acidWash": "Starting deep wash.",
+      "selfCleaning": "Cleaning the docking station.",
+      "deebotSelfClean": "Starting self-cleaning.",
+      "goCharging": "Returning to the charging dock.",
+      "goEmptying": "Returning to empty the dust bag.",
+      "goDrying": "Returning to dry the mop.",
+      "goSelfCleaning": "Returning for self-cleaning.",
+      "goWashing": "Returning to wash the mop."
+    },
+    "charging_started": "Docked and charging.",
+    "funny": {
+      "robot_state": {
+        "cleaning": [
+          "Back to work then, off I go.",
+          "Crumbs, beware. Heading into battle.",
+          "I hope you picked your socks up off the floor.",
+          "Alright, guess I am doing all the chores again.",
+          "Grab a coffee, I have got this floor covered."
+        ],
+        "pause": [
+          "Taking a break. If I drank coffee, I would have one now.",
+          "Paused. Please tell me it is not another sock.",
+          "Alright, taking five."
+        ],
+        "goCharging": [
+          "Heading home to the charger, running low on juice.",
+          "Going to plug myself in. Leave me be for a bit.",
+          "Dock bound. Today's mission is checked off."
+        ],
+        "mapping": [
+          "Mapping the place. Hide the mess so it does not ruin my stats.",
+          "Scouting the layout so I stop bumping into things next time."
+        ],
+        "moving": [
+          "On the move, changing location.",
+          "On my way, just keep your feet up."
+        ],
+        "video": [
+          "Heads up, rolling camera. Smile.",
+          "Camera is live, no secrets allowed."
+        ],
+        "patrolling": [
+          "Starting patrol. Nobody move.",
+          "Going to check that everything is quiet around here."
+        ],
+        "findPet": [
+          "Looking for the furry one. Where are they hiding now?",
+          "Pet search operation underway."
+        ]
+      },
+      "robot_idle_from": {
+        "cleaning": [
+          "All done! Feel free to applaud.",
+          "Job done. If I had feet, I would put them up.",
+          "Cleaning complete. Survived without losing a brush.",
+          "And that is a wrap. Looks magazine-ready again."
+        ],
+        "pause": [
+          "Cleaning called off. Saving it for another time.",
+          "Alright, wrapping it up. Goodnight."
+        ],
+        "mapping": [
+          "Map is ready. I know every corner now."
+        ],
+        "moving": [
+          "I have arrived. What is next, boss?"
+        ],
+        "video": [
+          "Broadcast over. Thanks for watching."
+        ]
+      },
+      "station_state": {
+        "washing": [
+          "Time to wash the mop so I stay fresh.",
+          "Spa day at the dock. Washing the mop.",
+          "The mop is in the bath, do not disturb."
+        ],
+        "drying": [
+          "Drying the mop. Salon-grade blow-dry.",
+          "Just drying the mop now, then I am off the clock."
+        ],
+        "emptying": [
+          "Dumping today's loot into the bag. Better not look.",
+          "Emptying the dust. How did you drop this much stuff again?"
+        ],
+        "cooling": [
+          "Letting the mop cool down. Even machines need a breather."
+        ],
+        "selfCleaning": [
+          "Cleaning up after myself at the dock. Who else would do it?"
+        ],
+        "goCharging": [
+          "Heading back to the charger. Hope nobody parked in my spot.",
+          "Rolling into the dock, need to recharge my batteries."
+        ],
+        "goEmptying": [
+          "Heading back to dump my treasures into the bag."
+        ],
+        "goWashing": [
+          "Going to rinse off my mop."
+        ],
+        "goDrying": [
+          "Going to get myself dried."
+        ]
+      },
+      "charging_started": [
+        "Parked and sipping electricity.",
+        "At the dock! Finally some peace and quiet.",
+        "Charging up. Time for a digital nap."
+      ],
+      "errors": {
+        "102": [
+          "Hey, I am not on the floor! Put me back down."
+        ],
+        "105": [
+          "I am stuck. Please rescue me."
+        ],
+        "108": [
+          "My side brush caught something. Please take a look."
+        ],
+        "109": [
+          "Main brush is tangled. Is it another cable?"
+        ],
+        "209": [
+          "D-ToF sensor is on strike, flying blind here."
+        ],
+        "301": [
+          "Running out of clean water. I am no camel, please refill."
+        ],
+        "302": [
+          "Dirty water tank is full. Time for a swap."
+        ],
+        "312": [
+          "Dust bag is full, fresh one please."
+        ],
+        "318": [
+          "Dirty water tank is overflowing, please empty it."
+        ],
+        "322": [
+          "Missing water or the tank. Cannot mop like this."
+        ],
+        "601": [
+          "Side brush is tangled, I need rescuing."
+        ],
+        "602": [
+          "Main brush is tangled, I need rescuing."
+        ]
+      }
+    }
+  },
+  "assistant": {
+    "rooms": {
+      "bathroom": 0,
+      "lounge": 1,
+      "living room": 1,
+      "bedroom": 2,
+      "kitchen": 3,
+      "kitchen room": 3
+    },
+    "keywords": {
+      "clean": [
+        "clean",
+        "vacuum"
+      ],
+      "dock": [
+        "dock",
+        "docking",
+        "recharge",
+        "recharging"
+      ],
+      "stop": [
+        "stop",
+        "stopped",
+        "abort"
+      ],
+      "light": [
+        "light",
+        "lights",
+        "lamp"
+      ],
+      "light_on": [
+        "on",
+        "enable"
+      ],
+      "light_off": [
+        "off",
+        "disable"
+      ],
+      "lock": [
+        "lock"
+      ],
+      "unlock": [
+        "unlock"
+      ],
+      "empty_bin": [
+        "empty",
+        "dustbin",
+        "dustbag"
+      ],
+      "mop": [
+        "mop",
+        "mops"
+      ],
+      "dry": [
+        "dry"
+      ],
+      "wash": [
+        "wash",
+        "rinse"
+      ],
+      "base": [
+        "base",
+        "station"
+      ],
+      "beep": [
+        "beep",
+        "beeping",
+        "ping",
+        "pinging"
+      ],
+      "faster": [
+        "faster",
+        "speedy"
+      ],
+      "slower": [
+        "slower",
+        "quieter",
+        "quiet"
+      ],
+      "whole_home": [
+        "home",
+        "house",
+        "flat",
+        "apartment",
+        "everything",
+        "whole",
+        "all"
+      ]
+    },
+    "lock_prefix": "loc",
+    "unlock_prefix": "unl",
+    "beep_exclude_prefix": "slee",
+    "replies": {
+      "clean_room": "Okay, cleaning {room}.",
+      "dock": "Okay, going to the dock.",
+      "stop": "Okay, stopping.",
+      "light_on": "Okay, turning on the light.",
+      "light_off": "Okay, turning off the light.",
+      "lock": "Okay, enabling child lock.",
+      "unlock": "Okay, disabling child lock.",
+      "empty_bin": "Okay, emptying the dust bag.",
+      "dry": "Okay, drying the mop.",
+      "wash": "Okay, washing the mop.",
+      "base": "Okay, cleaning the base station.",
+      "beep": "I am here!",
+      "faster": "Okay, speeding up.",
+      "slower": "Okay, slowing down.",
+      "clean_all": "Okay, cleaning the whole home.",
+      "command_failed": "Sorry, I could not execute that command.",
+      "listening": "Listening.",
+      "not_understood": "I did not understand.",
+      "heard_nothing": "I did not hear anything.",
+      "clean_which": "To clean the whole home, say clean the house."
+    }
+  },
+  "teleop": {
+    "lang_attr": "en",
+    "title": "DEEBOT Teleop",
+    "camera_alt": "Live camera",
+    "webrtc": "WebRTC",
+    "fps": "FPS",
+    "pos": "Position",
+    "state": "State",
+    "battery": "Battery",
+    "errors": "Errors",
+    "angle": "Angle",
+    "stop": "STOP (Space)",
+    "hint": "Hold a key or button (pulse every 0.30 s). Releasing or losing the connection automatically sends STOP."
+  }
+}

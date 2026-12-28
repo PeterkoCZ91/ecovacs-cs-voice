@@ -18,17 +18,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import base64
 import hashlib
 import io
 import json
 import os
-import random
 import ssl
-import string
 import time
-import urllib.request
-import uuid
 from typing import Any
 
 import paho.mqtt.client as mqtt
@@ -41,11 +36,18 @@ from aiortc import (
 )
 from aiortc.sdp import candidate_from_sdp
 
-
-DEFAULT_TOKEN_FILE = os.environ.get("ECOROBOT_TOKEN_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "token.txt"))
-API_APP = "https://api-app.dc-eu.ww.ecouser.net"
-API_NGIOT = "https://api-ngiot.dc-eu.ww.ecouser.net"
-MQTT_HOST = "mq-eu.ecouser.net"
+import ecortc_lang
+from ecortc_common import (
+    API_APP,
+    DEFAULT_TOKEN_FILE,
+    MQTT_HOST,
+    app_headers,
+    decode_jwt_claims,
+    http_json,
+    ngiot_call,
+    rand_id,
+    wait_ice_gathering,
+)
 VALID_ACTS = {
     "forward",
     "backward",
@@ -57,45 +59,45 @@ VALID_ACTS = {
     "stop",
 }
 
-INDEX_HTML = """<!doctype html>
-<html lang="cs">
+INDEX_HTML_TEMPLATE = """<!doctype html>
+<html lang="{lang_attr}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEEBOT Teleop</title>
+<title>{title}</title>
 <style>
-  :root { color-scheme: dark; }
-  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0f1115; color:#eef2f7; }
-  .wrap { max-width:1100px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:12px; }
-  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#181c24; padding:10px 14px; border-radius:10px; font-size:14px; }
-  .badge { padding:3px 8px; border-radius:6px; background:#262c38; }
-  .ok { background:#184a2c; color:#8ef0b1; }
-  .err { background:#591d22; color:#ff9ea6; }
-  .vid { width:100%; background:#000; border-radius:10px; overflow:hidden; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }
-  .vid img { width:100%; height:100%; object-fit:contain; }
-  .ctrl { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; background:#181c24; padding:14px; border-radius:10px; }
-  .pad { display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,56px); gap:8px; }
-  button { background:#273041; color:#eef2f7; border:1px solid #39465e; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; touch-action:none; user-select:none; }
-  button:active, button.active { background:#2d7ef7; border-color:#5fa2ff; }
-  .stop { background:#6e2329; border-color:#9a363e; }
-  .extra { display:flex; flex-direction:column; gap:8px; }
-  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  select { background:#273041; color:#eef2f7; border:1px solid #39465e; border-radius:8px; padding:6px 10px; }
-  .hint { color:#9aa4b2; font-size:12px; }
+  :root {{ color-scheme: dark; }}
+  body {{ margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0f1115; color:#eef2f7; }}
+  .wrap {{ max-width:1100px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:12px; }}
+  .bar {{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#181c24; padding:10px 14px; border-radius:10px; font-size:14px; }}
+  .badge {{ padding:3px 8px; border-radius:6px; background:#262c38; }}
+  .ok {{ background:#184a2c; color:#8ef0b1; }}
+  .err {{ background:#591d22; color:#ff9ea6; }}
+  .vid {{ width:100%; background:#000; border-radius:10px; overflow:hidden; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }}
+  .vid img {{ width:100%; height:100%; object-fit:contain; }}
+  .ctrl {{ display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; background:#181c24; padding:14px; border-radius:10px; }}
+  .pad {{ display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,56px); gap:8px; }}
+  button {{ background:#273041; color:#eef2f7; border:1px solid #39465e; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; touch-action:none; user-select:none; }}
+  button:active, button.active {{ background:#2d7ef7; border-color:#5fa2ff; }}
+  .stop {{ background:#6e2329; border-color:#9a363e; }}
+  .extra {{ display:flex; flex-direction:column; gap:8px; }}
+  .row {{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }}
+  select {{ background:#273041; color:#eef2f7; border:1px solid #39465e; border-radius:8px; padding:6px 10px; }}
+  .hint {{ color:#9aa4b2; font-size:12px; }}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="bar">
-    <strong>DEEBOT Teleop</strong>
-    <span id="st-rtc" class="badge">WebRTC: ...</span>
-    <span id="st-fps" class="badge">FPS: 0</span>
-    <span id="st-pos" class="badge">Pozice: -</span>
-    <span id="st-work" class="badge">Stav: -</span>
-    <span id="st-bat" class="badge">Baterie: -</span>
-    <span id="st-err" class="badge">Chyby: -</span>
+    <strong>{title}</strong>
+    <span id="st-rtc" class="badge">{webrtc}: ...</span>
+    <span id="st-fps" class="badge">{fps}: 0</span>
+    <span id="st-pos" class="badge">{pos}: -</span>
+    <span id="st-work" class="badge">{state}: -</span>
+    <span id="st-bat" class="badge">{battery}: -</span>
+    <span id="st-err" class="badge">{errors}: -</span>
   </div>
-  <div class="vid"><img src="/stream.mjpg" alt="Live camera"></div>
+  <div class="vid"><img src="/stream.mjpg" alt="{camera_alt}"></div>
   <div class="ctrl">
     <div class="pad">
       <button data-act="turnLeft">↺ Q</button>
@@ -108,8 +110,8 @@ INDEX_HTML = """<!doctype html>
     <div class="extra">
       <div class="row">
         <button data-act="turnAround" style="padding:10px 14px">180° (R)</button>
-        <button class="stop" onclick="sendStop()" style="padding:10px 18px">STOP (Space)</button>
-        <label>Úhel:
+        <button class="stop" onclick="sendStop()" style="padding:10px 18px">{stop}</button>
+        <label>{angle}:
           <select id="angle">
             <option value="15">15°</option>
             <option value="30" selected>30°</option>
@@ -118,79 +120,80 @@ INDEX_HTML = """<!doctype html>
           </select>
         </label>
       </div>
-      <div class="hint">Drž klávesu nebo tlačítko (pulz každých 0,30 s). Uvolnění nebo ztráta spojení automaticky pošle STOP.</div>
+      <div class="hint">{hint}</div>
     </div>
   </div>
 </div>
 <script>
-const KEYMAP = {
+const L = {labels_json};
+const KEYMAP = {{
   w:'forward', arrowup:'forward',
   s:'backward', arrowdown:'backward',
   a:'spinLeft', arrowleft:'spinLeft',
   d:'spinRight', arrowright:'spinRight',
   q:'turnLeft', e:'turnRight', r:'turnAround'
-};
+}};
 let activeAct = null, timer = null;
-function angleVal() { return parseInt(document.getElementById('angle').value, 10) || 30; }
-async function postMove(act) {
+function angleVal() {{ return parseInt(document.getElementById('angle').value, 10) || 30; }}
+async function postMove(act) {{
   const a = (act === 'forward' || act === 'backward' || act === 'stop') ? 0 : angleVal();
-  try {
-    await fetch('/api/move', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({act, a}) });
-  } catch (e) {}
-}
-function startHold(act) {
+  try {{
+    await fetch('/api/move', {{ method:'POST', headers:{{'content-type':'application/json'}}, body:JSON.stringify({{act, a}}) }});
+  }} catch (e) {{}}
+}}
+function startHold(act) {{
   if (activeAct === act) return;
   stopHold(false);
   activeAct = act;
   document.querySelectorAll('button[data-act]').forEach(b => b.classList.toggle('active', b.dataset.act === act));
   postMove(act);
   if (act !== 'turnAround') timer = setInterval(() => postMove(act), 300);
-}
-function stopHold(send = true) {
-  if (timer) { clearInterval(timer); timer = null; }
+}}
+function stopHold(send = true) {{
+  if (timer) {{ clearInterval(timer); timer = null; }}
   activeAct = null;
   document.querySelectorAll('button[data-act]').forEach(b => b.classList.remove('active'));
   if (send) postMove('stop');
-}
-function sendStop() { stopHold(true); }
+}}
+function sendStop() {{ stopHold(true); }}
 
-window.addEventListener('keydown', e => {
+window.addEventListener('keydown', e => {{
   if (e.repeat) return;
   const k = e.key.toLowerCase();
-  if (k === ' ') { e.preventDefault(); sendStop(); return; }
-  if (KEYMAP[k]) { e.preventDefault(); startHold(KEYMAP[k]); }
-});
-window.addEventListener('keyup', e => {
+  if (k === ' ') {{ e.preventDefault(); sendStop(); return; }}
+  if (KEYMAP[k]) {{ e.preventDefault(); startHold(KEYMAP[k]); }}
+}});
+window.addEventListener('keyup', e => {{
   const k = e.key.toLowerCase();
   if (KEYMAP[k] && activeAct === KEYMAP[k]) stopHold(true);
-});
+}});
 window.addEventListener('blur', () => stopHold(true));
 
-document.querySelectorAll('button[data-act]').forEach(btn => {
+document.querySelectorAll('button[data-act]').forEach(btn => {{
   const act = btn.dataset.act;
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); startHold(act); });
+  btn.addEventListener('pointerdown', e => {{ e.preventDefault(); startHold(act); }});
   btn.addEventListener('pointerup', () => stopHold(true));
   btn.addEventListener('pointercancel', () => stopHold(true));
-  btn.addEventListener('pointerleave', () => { if (activeAct === act) stopHold(true); });
-});
+  btn.addEventListener('pointerleave', () => {{ if (activeAct === act) stopHold(true); }});
+}});
 
-async function pollState() {
-  try {
+async function pollState() {{
+  try {{
     const r = await fetch('/api/state');
     const s = await r.json();
     const rtc = document.getElementById('st-rtc');
-    rtc.textContent = 'WebRTC: ' + s.webrtc;
+    rtc.textContent = L.webrtc + ': ' + s.webrtc;
     rtc.className = 'badge ' + (s.webrtc === 'connected' ? 'ok' : '');
-    document.getElementById('st-fps').textContent = 'FPS: ' + s.fps.toFixed(1);
-    document.getElementById('st-pos').textContent = s.pos ? `x=${s.pos.x} y=${s.pos.y} a=${s.pos.a}°` : 'Pozice: -';
-    document.getElementById('st-work').textContent = 'Stav: ' + (s.work_state || '-');
-    document.getElementById('st-bat').textContent = 'Baterie: ' + (s.battery != null ? s.battery + '%' : '-');
+    document.getElementById('st-fps').textContent = L.fps + ': ' + s.fps.toFixed(1);
+    document.getElementById('st-pos').textContent = s.pos ? `x=${{s.pos.x}} y=${{s.pos.y}} a=${{s.pos.a}}°` : L.pos + ': -';
+    document.getElementById('st-work').textContent = L.state + ': ' + (s.work_state || '-');
+    document.getElementById('st-bat').textContent = L.battery + ': ' + (s.battery != null ? s.battery + '%' : '-');
     const er = document.getElementById('st-err');
     const codes = s.errors || [];
-    er.textContent = codes.length ? 'Chyby: ' + codes.join(',') : 'Chyby: 0';
+    er.textContent = codes.length ? L.errors + ': ' + codes.join(',') : L.errors + ': 0';
     er.className = 'badge ' + (codes.length ? 'err' : 'ok');
-  } catch (e) {}
-}
+  }} catch (e) {{}}
+}}
 setInterval(pollState, 1000);
 pollState();
 </script>
@@ -199,81 +202,12 @@ pollState();
 """
 
 
-def decode_jwt_claims(token: str) -> dict[str, Any]:
-    part = token.split(".")[1]
-    part += "=" * (-len(part) % 4)
-    return json.loads(base64.urlsafe_b64decode(part))
-
-
-def rand_id(n: int = 16) -> str:
-    return "".join(random.choices(string.ascii_letters + string.digits, k=n))
-
-
-def http_json(url: str, headers: dict[str, str], payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read().decode("utf-8", "replace"))
-
-
-def app_headers(token: str) -> dict[str, str]:
-    return {
-        "authorization": f"Bearer {token}",
-        "token": token,
-        "appid": "ecovacs",
-        "plat": "android",
-        "country": "CZ",
-        "lang": "CS",
-        "v": "3.18.0",
-        "ts": str(int(time.time() * 1000)),
-        "x-eco-v": "3.18.0",
-        "x-eco-request-id": str(uuid.uuid4()),
-        "content-type": "application/json; charset=utf-8",
-        "accept": "application/json",
-        "user-agent": "okhttp/4.9.1",
-    }
-
-
-def ngiot_call(token: str, eid: str, et: str, er: str, apn: str, data: dict[str, Any]) -> dict[str, Any]:
-    si = rand_id(16)
-    url = f"{API_NGIOT}/api/iot/endpoint/control?si={si}&ct=q&eid={eid}&et={et}&er={er}&apn={apn}&fmt=j"
-    body = {
-        "body": {"data": data},
-        "header": {
-            "channel": "Android",
-            "m": "request",
-            "pri": 2,
-            "reqid": rand_id(6),
-            "ts": str(int(time.time() * 1000)),
-            "tzc": "Europe/Prague",
-            "tzm": 60,
-            "ver": "0.0.22",
-        },
-    }
-    headers = {
-        "authorization": f"Bearer {token}",
-        "x-eco-request-id": si,
-        "x-eco-v": "3.18.0",
-        "content-type": "application/octet-stream",
-        "user-agent": "okhttp/4.9.1",
-    }
-    return http_json(url, headers, body)
-
-
-async def wait_ice_gathering(pc: RTCPeerConnection, timeout: float = 4.0) -> None:
-    if pc.iceGatheringState == "complete":
-        return
-    done = asyncio.Event()
-
-    @pc.on("icegatheringstatechange")
-    def _on_state() -> None:
-        if pc.iceGatheringState == "complete":
-            done.set()
-
-    try:
-        await asyncio.wait_for(done.wait(), timeout=timeout)
-    except asyncio.TimeoutError:
-        pass
+def render_index_html(lang_code: str = ecortc_lang.DEFAULT_LANG) -> str:
+    """Render the teleop web UI in the selected language."""
+    import html as _html
+    labels = ecortc_lang.load(lang_code)["teleop"]
+    esc = {k: _html.escape(str(v), quote=True) for k, v in labels.items()}
+    return INDEX_HTML_TEMPLATE.format(labels_json=json.dumps(labels, ensure_ascii=False), **esc)
 
 
 class TeleopState:
@@ -362,9 +296,11 @@ async def run_server(args: argparse.Namespace) -> int:
     mqttc.connect_async(args.mqtt_host, args.mqtt_port, keepalive=30)
     mqttc.loop_start()
 
+    index_html = render_index_html(args.lang)
+
     # HTTP server routes
     async def handle_index(_req: web.Request) -> web.Response:
-        return web.Response(text=INDEX_HTML, content_type="text/html")
+        return web.Response(text=index_html, content_type="text/html")
 
     async def handle_state(_req: web.Request) -> web.Response:
         return web.json_response(
@@ -625,6 +561,7 @@ def main() -> int:
     ap.add_argument("--bind", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8088)
     ap.add_argument("--jpeg-quality", type=int, default=72)
+    ap.add_argument("--lang", default=ecortc_lang.DEFAULT_LANG, choices=ecortc_lang.available())
     ap.add_argument("--run-seconds", type=float, default=0.0, help="Auto-exit after N seconds (0=forever)")
     return asyncio.run(run_server(ap.parse_args()))
 

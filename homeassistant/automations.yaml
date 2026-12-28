@@ -1,5 +1,6 @@
 # Ready-to-use Home Assistant automations (Czech Assist voice commands + dock watchdog)
 # Replace vacuum.my_deebot and sensor.my_deebot_* with your actual entity IDs.
+# Note: sensor.my_deebot_error is disabled by default in HA's Ecovacs integration; enable it in the UI.
 
 - id: deebot_cs_assist_commands
   alias: "Hlas: české povely pro vysavač"
@@ -75,19 +76,19 @@
                 {% set stanice = states('sensor.my_deebot_station_state') %}
                 {% set baterie = states('sensor.my_deebot_battery') | int(0) %}
                 {% set filtr = states('sensor.my_deebot_filter_lifespan') | float(100) %}
-                {% if chyba not in ['0', 'no_error', 'unknown', 'unavailable'] %}
+                {% if chyba not in ['0', '100', 'no_error', 'unknown', 'unavailable'] %}
                   Pozor, vysavač hlásí chybu číslo {{ chyba }}.
                 {% elif stav == 'cleaning' %}
                   Vysavač právě uklízí, baterie je na {{ baterie }} procentech.
                 {% elif stav == 'paused' %}
                   Úklid je pozastaven, baterie je na {{ baterie }} procentech.
-                {% elif stav == 'returning' or stanice == 'goCharging' %}
+                {% elif stav == 'returning' %}
                   Vysavač se vrací do stanice, baterie je na {{ baterie }} procentech.
-                {% elif stanice == 'washing' %}
+                {% elif stanice == 'washing_mop' %}
                   Vysavač je ve stanici a pere mop.
-                {% elif stanice == 'drying' %}
+                {% elif stanice == 'drying_mop' %}
                   Vysavač je ve stanici a suší mop.
-                {% elif stanice == 'emptying' %}
+                {% elif stanice == 'emptying_dustbin' %}
                   Vysavač je ve stanici a vyprazdňuje prachový sáček.
                 {% elif stav == 'docked' and filtr <= 20 %}
                   Vysavač je ve stanici, baterie {{ baterie }} procent. Brzy bude potřeba vyčistit filtr ({{ filtr | round(0) | int }} procent).

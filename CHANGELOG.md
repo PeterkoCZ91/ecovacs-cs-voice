@@ -6,21 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project does not yet follow strict Semantic Versioning tags/releases; versions below
 correspond to the `version` field in `pyproject.toml` at each point in history.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-28
 
 ### Changed
-- Phrases, voice and command keywords moved to `lang/cs.json`; new `--lang` option and `ECOROBOT_LANG` variable (see `docs/LANGUAGES.md`).
+- Phrases, voice, command keywords, and `ecortc_teleop.py` UI strings moved to `lang/<code>.json`; new `--lang` option and `ECOROBOT_LANG` variable (see `docs/LANGUAGES.md`).
+- Shared `ecortc_common.py` module extracts duplicated JWT, HTTP, `ngiot_call`, and ICE gathering helpers across scripts (preserving optional `ct` parameter on `ngiot_call`).
+- CI (`.github/workflows/test.yml`) now tests Python 3.10–3.14 and runs `pyflakes`.
+- `README.md` opens with a concise Quick Start including `git clone`; added Czech mirror `README.cs.md` with parity test.
 
 ### Added
 
-- `docs/API.md`: cloud command and endpoint map with verification status.
+- `lang/en.json` and `lang/pl.json` language packs with command and false-positive tests (`tests/test_lang_commands.py`).
+- `docs/PERSISTENT-SESSION.md` design document and opt-in `ecortc_session_daemon.py` prototype (default disabled; `--enable-persistent-session` required) with unit tests.
+- Whole-home cleaning by voice now needs a whole-home word as well as the verb; the assistant listens at least 8 s and no longer reads a garbled transcript back.
+- Streaming Silero VAD end-of-speech recording, stale audio-queue flushing, hotword hinting, `beam_size=1` / `temperature=0.0` / `without_timestamps=True`, and pinned Apache-2.0 Czech model `fayx/faster-whisper-small-cs` (`dbe5f563183aab7cea1e88045f7d1489fea1c9dd`, derived from `mikr/whisper-small-cs-cv11`) default for Czech in `ecortc_voice_assistant.py`.
+- `docs/API.md`: cloud command and endpoint map with verification status, expanded with read-only `get*` probes (`getSched`, `getMapPoint`, `getQuickCommand`, `getRobotState`, `getTimeZone`, `getCachedMapInfo`, `getAICleanItemState`, `getCleanDataUpdate_V3`) and static `setFillLight` / `set*` findings from APK/`keplersph5`/`deebot-client`.
 - Notes on the fault history limit and the laser self-test in `docs/REVERSE-ENGINEERING.md`.
-- `ecortc_login.py`: sign in to your own account, save the token and list robot IDs (optional `requirements-login.txt`).
+- `ecortc_login.py`: hint pointing to `DeebotUniverse/client.py#2053` when `use_login2` is unavailable and email verification is required.
 
 ### Fixed
 
+- Voice assistant: fixed Silero v6 ONNX streaming input shapes (`[1, 576]` with 64-sample context, `h`/`c` `[1, 1, 128]`), enforced wall-clock & `no_speech_timeout` limits, handled `MediaStreamError` and missing incoming audio tracks, skipped Whisper on `no_speech_timeout`, moved `tts_to_wav()` off the event loop, fixed empty `beep_exclude_prefix` / uppercase & hyphenated rooms, and changed `light_off` to preserve `workMode: 1`.
+- Voice assistant: tightened fuzzy word matching (guards short words `< 3` chars, raised `dock` cutoff to `0.78`, picks the best room match instead of first-`break`) to eliminate false commands (`"to"` → `stop`, `"do"`/`"mu"`/`"kdo"`/`"dvou"`/`"doma"` → `dock`, `"vysoko"`/`"konec"` → `faster`, `"the"` → `kitchen`).
 - Voice assistant: says when it is listening, filters silence before transcription, ignores punctuation, no longer opens a video stream, and needs a closer match before cleaning the whole home.
-- Home Assistant child lock script: `on` was read as a boolean key by YAML.
+- Session daemon: ignored own `onAudioCallState` echo (self-yield), added `wait_ice_gathering` and `iceCandidate` sending, prevented intentional `close_session()` from triggering `on_call_dropped()`, fixed `CONNECTING` hang on token reload, caught per-request playback errors, drained signaling queues between sessions, fixed dangling symlink handling (`os.path.lexists`), enforced `limit=MAX_IPC_LINE_BYTES`, honoured `req.lang`, and validated `req.wav`.
+- Home Assistant YAML (`homeassistant/scripts.yaml`, `automations.yaml`, `dashboard.yaml`) verified against HA `2026.12.3` (`check_config` + `render_complex`): quoted `"on":` in child lock script, fixed `deebot_clean_room` tuple coercion of `"1,0"`, added `| default(...)` before `| int(...)`, updated `station_state` values to `washing_mop`/`drying_mop`/`emptying_dustbin`, ignored error code `'100'`, fixed `sensor.my_deebot_wi_fi_rssi`, and switched button cards to `perform-action`.
+- Cancelled background ICE candidate task in `ecortc_client.py` (including in main `finally:` on timeout).
 - A call that times out while connecting is retried once, so the phrase is not silently lost.
 - `pip install .` builds again; `edge-tts` is found in the active virtual environment.
 - Service example and README run the announcer with `--no-video`, so the camera stays off.

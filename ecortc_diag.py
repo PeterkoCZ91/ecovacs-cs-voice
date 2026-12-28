@@ -12,9 +12,6 @@ import argparse
 import base64
 import datetime as dt
 import json
-import os
-import random
-import string
 import subprocess
 import time
 import urllib.error
@@ -22,13 +19,15 @@ import urllib.request
 import uuid
 from typing import Any
 
-API_APP = "https://api-app.dc-eu.ww.ecouser.net"
-API_NGIOT = "https://api-ngiot.dc-eu.ww.ecouser.net"
-API_NLP = "https://iot-api-nlp.dc-eu.ww.ecouser.net"
-DEFAULT_TOKEN_FILE = os.environ.get(
-    "ECOROBOT_TOKEN_FILE",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "token.txt"),
+from ecortc_common import (
+    API_APP,
+    API_NGIOT,
+    DEFAULT_TOKEN_FILE,
+    decode_jwt_claims,
+    rand_id as _rand_id,
 )
+
+API_NLP = "https://iot-api-nlp.dc-eu.ww.ecouser.net"
 
 # Official mapping from /api/pim/app/maintenanceTesting/display (deebot_minitof_check_errcode)
 MINITOF_ERRCODE: dict[str, str] = {
@@ -51,17 +50,9 @@ MINITOF_ERRCODE: dict[str, str] = {
 }
 
 
-def _rand_id(n: int = 16) -> str:
-    return "".join(random.choices(string.ascii_letters + string.digits, k=n))
-
-
 def decode_jwt_uid(token: str) -> str | None:
     try:
-        parts = token.split(".")
-        if len(parts) != 3:
-            return None
-        payload = parts[1] + "=" * (-len(parts[1]) % 4)
-        claims = json.loads(base64.urlsafe_b64decode(payload))
+        claims = decode_jwt_claims(token)
         return claims.get("u")
     except Exception:
         return None

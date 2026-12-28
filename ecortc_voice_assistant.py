@@ -9,21 +9,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import base64
 import hashlib
 import json
 import os
 import re
-import random
 import ssl
 import shutil
-import string
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
-import uuid
 from fractions import Fraction
 from typing import Any
 
@@ -34,11 +29,17 @@ from aiortc.mediastreams import AudioStreamTrack
 from aiortc.sdp import candidate_from_sdp
 
 import ecortc_lang
-
-DEFAULT_TOKEN_FILE = os.environ.get("ECOROBOT_TOKEN_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "token.txt"))
-API_APP = "https://api-app.dc-eu.ww.ecouser.net"
-API_NGIOT = "https://api-ngiot.dc-eu.ww.ecouser.net"
-MQTT_HOST = "mq-eu.ecouser.net"
+from ecortc_common import (
+    API_APP,
+    DEFAULT_TOKEN_FILE,
+    MQTT_HOST,
+    app_headers,
+    decode_jwt_claims,
+    http_json,
+    ngiot_call,
+    rand_id,
+    wait_ice_gathering,
+)
 
 LANG: dict[str, Any] = {}
 ROOMS: dict[str, int] = {}
@@ -49,79 +50,12 @@ def apply_language(code: str) -> None:
     LANG.clear()
     LANG.update(ecortc_lang.load(code))
     override = os.environ.get("ECOROBOT_ROOMS_JSON")
+    raw_rooms = json.loads(override) if override else LANG["assistant"]["rooms"]
     ROOMS.clear()
-    ROOMS.update(json.loads(override) if override else LANG["assistant"]["rooms"])
+    ROOMS.update({k.lower(): v for k, v in raw_rooms.items()})
 
 
 apply_language(ecortc_lang.DEFAULT_LANG)
-
-
-def decode_jwt_claims(token: str) -> dict[str, Any]:
-    part = token.split(".")[1]
-    part += "=" * (-len(part) % 4)
-    return json.loads(base64.urlsafe_b64decode(part))
-
-
-def rand_id(n: int = 16) -> str:
-    return "".join(random.choices(string.ascii_letters + string.digits, k=n))
-
-
-def http_json(url: str, headers: dict[str, str], payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
-    with urllib.request.urlopen(req, timeout=12) as resp:
-        return json.loads(resp.read().decode("utf-8", "replace"))
-
-
-def app_headers(token: str) -> dict[str, str]:
-    return {
-        "authorization": f"Bearer {token}",
-        "token": token,
-        "appid": "ecovacs",
-        "plat": "android",
-        "country": "CZ",
-        "lang": "CS",
-        "v": "3.18.0",
-        "ts": str(int(time.time() * 1000)),
-        "x-eco-v": "3.18.0",
-        "x-eco-request-id": str(uuid.uuid4()),
-        "content-type": "application/json; charset=utf-8",
-        "accept": "application/json",
-        "user-agent": "okhttp/4.9.1",
-    }
-
-
-def ngiot_call(token: str, eid: str, et: str, er: str, apn: str, data: dict[str, Any]) -> dict[str, Any]:
-    si = rand_id(16)
-    url = f"{API_NGIOT}/api/iot/endpoint/control?si={si}&ct=q&eid={eid}&et={et}&er={er}&apn={apn}&fmt=j"
-    body = {
-        "body": {"data": data},
-        "header": {
-            "channel": "Android", "m": "request", "pri": 2, "reqid": rand_id(6),
-            "ts": str(int(time.time() * 1000)), "tzc": "Europe/Prague", "tzm": 60, "ver": "0.0.22",
-        },
-    }
-    headers = {
-        "authorization": f"Bearer {token}", "x-eco-request-id": si, "x-eco-v": "3.18.0",
-        "content-type": "application/octet-stream", "user-agent": "okhttp/4.9.1",
-    }
-    return http_json(url, headers, body)
-
-
-async def wait_ice_gathering(pc: RTCPeerConnection, timeout: float = 4.0) -> None:
-    if pc.iceGatheringState == "complete":
-        return
-    done = asyncio.Event()
-
-    @pc.on("icegatheringstatechange")
-    def _on_state() -> None:
-        if pc.iceGatheringState == "complete":
-            done.set()
-
-    try:
-        await asyncio.wait_for(done.wait(), timeout=timeout)
-    except asyncio.TimeoutError:
-        pass
 
 
 def get_wav_duration(path: str) -> float:
@@ -141,51 +75,218 @@ def tts_to_wav(text: str, voice: str, tmp_files: list[str]) -> str:
     return wav_tmp
 
 
-def _fuzzy_any(words: list[str], keywords: list[str], cutoff: float = 0.6) -> bool:
+def _word_ratio(word: str, kw: str) -> float:
     import difflib
+    return difflib.SequenceMatcher(None, word, kw).ratio()
+
+
+def _fuzzy_match_word(word: str, keywords: list[str], cutoff: float) -> tuple[float, str | None]:
+    """Match a single word against keywords, guarding short words against spurious hits."""
+    wl = word.lower()
+    best_score = 0.0
+    best_kw: str | None = None
+    for kw in keywords:
+        kl = kw.lower()
+        if wl == kl:
+            return 1.0, kw
+        # Short function words like "to"/"do"/"mu"/"the" easily collide with 3-5 char commands
+        if len(wl) < 3 or len(kl) < 3:
+            continue
+        effective_cutoff = max(cutoff, 0.78) if min(len(wl), len(kl)) <= 3 else cutoff
+        score = _word_ratio(wl, kl)
+        if score >= effective_cutoff and score > best_score:
+            best_score = score
+            best_kw = kw
+    return best_score, best_kw
+
+
+def _fuzzy_any(words: list[str], keywords: list[str], cutoff: float = 0.6) -> bool:
     for w in words:
-        if difflib.get_close_matches(w, keywords, n=1, cutoff=cutoff):
+        _, matched = _fuzzy_match_word(w, keywords, cutoff)
+        if matched is not None:
             return True
     return False
 
 
 def _fuzzy_best(words: list[str], keywords: list[str]) -> float:
-    """Highest difflib ratio between any word and any keyword (0 if words/keywords empty)."""
-    import difflib
+    """Highest guarded fuzzy ratio between any word and any keyword (0 if empty)."""
     best = 0.0
     for w in words:
-        for kw in keywords:
-            score = difflib.SequenceMatcher(None, w, kw).ratio()
-            if score > best:
-                best = score
+        score, _ = _fuzzy_match_word(w, keywords, 0.0)
+        if score > best:
+            best = score
     return best
 
 
+def build_hotwords(lang_cfg: dict[str, Any] | None = None, rooms: dict[str, int] | None = None) -> str:
+    """Build a deduplicated hotword string from the active language's keywords and rooms."""
+    cfg = lang_cfg if lang_cfg is not None else LANG
+    rm = rooms if rooms is not None else ROOMS
+    seen: set[str] = set()
+    tokens: list[str] = []
+    kw_groups = cfg["assistant"]["keywords"].values()
+    for group in (list(rm.keys()), *kw_groups):
+        for item in group:
+            low = item.lower()
+            if low not in seen:
+                seen.add(low)
+                tokens.append(item)
+    return " ".join(tokens)
+
+
+class StreamingVadDetector:
+    """Stateful streaming end-of-speech detector driven by 32 ms (512-sample) 16 kHz frames."""
+
+    def __init__(
+        self,
+        vad_prob_fn: Any,
+        *,
+        threshold: float = 0.5,
+        end_silence_seconds: float = 1.0,
+        no_speech_timeout: float = 6.0,
+        max_seconds: float = 12.0,
+        sample_rate: int = 16000,
+        window_samples: int = 512,
+        min_seconds: float = 0.0,
+    ) -> None:
+        self._vad_prob_fn = vad_prob_fn
+        self.threshold = threshold
+        self.end_silence_seconds = end_silence_seconds
+        self.no_speech_timeout = no_speech_timeout
+        self.max_seconds = max_seconds
+        self.min_seconds = min_seconds
+        self.sample_rate = sample_rate
+        self.window_samples = window_samples
+        self.frame_duration = window_samples / sample_rate
+        self.elapsed = 0.0
+        self.silence_after_speech = 0.0
+        self.speech_detected = False
+        self.speech_frames = 0
+        self.stop_reason: str | None = None
+
+    def push_window(self, window: Any) -> str | None:
+        """Process one 512-sample float32 frame; return stop reason when recording should end."""
+        if self.stop_reason is not None:
+            return self.stop_reason
+        prob = float(self._vad_prob_fn(window))
+        self.elapsed += self.frame_duration
+        if prob >= self.threshold:
+            self.speech_detected = True
+            self.speech_frames += 1
+            self.silence_after_speech = 0.0
+        elif self.speech_detected:
+            self.silence_after_speech += self.frame_duration
+            if self.silence_after_speech >= self.end_silence_seconds and self.elapsed >= self.min_seconds:
+                self.stop_reason = "end_of_speech"
+                return self.stop_reason
+        elif self.elapsed >= self.no_speech_timeout:
+            self.stop_reason = "no_speech_timeout"
+            return self.stop_reason
+        if self.elapsed >= self.max_seconds:
+            self.stop_reason = "max_duration"
+            return self.stop_reason
+        return None
+
+
+DEFAULT_CS_MODEL = "fayx/faster-whisper-small-cs"
+DEFAULT_CS_REVISION = "dbe5f563183aab7cea1e88045f7d1489fea1c9dd"
+
+
+def _make_silero_step_fn() -> Any:
+    """Wrap faster-whisper's bundled Silero ONNX model for 512-sample streaming calls.
+
+    Handles both Silero v6 (`input: [seq_len, 576]` with 64-sample context, `h/c: [1, 1, 128]`,
+    no `sr` input) and legacy v4/v5 layouts dynamically from ONNX metadata.
+    """
+    import numpy as np
+    from faster_whisper.vad import get_vad_model
+
+    vad_model = get_vad_model()
+    if hasattr(vad_model, "session"):
+        inputs = {i.name: i.shape for i in vad_model.session.get_inputs()}
+        if "h" in inputs and "c" in inputs:
+            h_shape = tuple(d if isinstance(d, int) else 1 for d in inputs["h"])
+            c_shape = tuple(d if isinstance(d, int) else 1 for d in inputs["c"])
+            in_width = inputs["input"][-1] if isinstance(inputs["input"][-1], int) else 512
+            context_len = max(0, in_width - 512)
+            state_h = np.zeros(h_shape, dtype=np.float32)
+            state_c = np.zeros(c_shape, dtype=np.float32)
+            context = np.zeros((1, context_len), dtype=np.float32)
+            needs_sr = "sr" in inputs
+
+            def _step_hc(window: Any) -> float:
+                nonlocal state_h, state_c, context
+                x = np.asarray(window, dtype=np.float32).reshape(1, 512)
+                if context_len > 0:
+                    inp = np.concatenate((context, x), axis=1)
+                    context = x[:, -context_len:]
+                else:
+                    inp = x
+                feed: dict[str, Any] = {"input": inp, "h": state_h, "c": state_c}
+                if needs_sr:
+                    feed["sr"] = np.array(16000, dtype=np.int64)
+                out, state_h, state_c = vad_model.session.run(None, feed)
+                return float(np.asarray(out).reshape(-1)[0])
+
+            return _step_hc
+
+    def _step_batch(window: Any) -> float:
+        arr = np.asarray(window, dtype=np.float32).reshape(-1)
+        probs = vad_model(arr)
+        return float(probs[-1]) if len(probs) else 0.0
+
+    return _step_batch
+
+
+def default_whisper_model(lang_code: str) -> str:
+    """Pick the licensed, benchmarked model per language."""
+    if lang_code == "cs":
+        return DEFAULT_CS_MODEL
+    return "medium"
+
+
+def default_whisper_revision(lang_code: str) -> str | None:
+    """Pin community model revisions so updates cannot silently swap weights."""
+    if lang_code == "cs":
+        return DEFAULT_CS_REVISION
+    return None
+
+
 def match_command(text: str) -> tuple[str, dict[str, Any], str] | None:
-    """Return (apn, payload, confirmation_text) for a recognized Czech phrase, or None.
-    Uses fuzzy word matching since the robot's mic audio through Opus is noisy and
-    small Whisper models mishear words (e.g. "ukliď" -> "ukryť")."""
-    import difflib
+    """Return (apn, payload, confirmation_text) for a recognized phrase, or None.
+    Uses guarded fuzzy word matching since the robot's mic audio through Opus is noisy
+    and short function words (e.g. "to", "do", "the") must not trigger commands."""
     t = text.lower()
     words = re.findall(r"\w+", t)
     cfg = LANG["assistant"]
     kw, reply = cfg["keywords"], cfg["replies"]
     clean_kw = kw["clean"]
-    room_names = list(ROOMS.keys())
 
-    best_room = None
-    for w in words:
-        m = difflib.get_close_matches(w, room_names, n=1, cutoff=0.55)
-        if m:
-            best_room = m[0]
+    # Prefer exact phrase matches (e.g. multi-word or hyphenated room names like "living room"),
+    # then pick the highest-scoring fuzzy single-word room match across all words.
+    rooms_lower = {k.lower(): v for k, v in ROOMS.items()}
+    best_room: str | None = None
+    best_room_score = 0.0
+    for rn in sorted(rooms_lower.keys(), key=len, reverse=True):
+        if not rn.isalnum() and re.search(rf"(?<!\w){re.escape(rn)}(?!\w)", t):
+            best_room = rn
+            best_room_score = 1.0
             break
-    if best_room and _fuzzy_any(words, clean_kw, cutoff=0.55):
-        room_id = ROOMS[best_room]
+    if best_room is None:
+        for w in words:
+            if len(w) < 4 and w not in rooms_lower:
+                continue
+            score, matched = _fuzzy_match_word(w, list(rooms_lower.keys()), cutoff=0.65)
+            if matched is not None and score > best_room_score:
+                best_room_score = score
+                best_room = matched
+    if best_room and _fuzzy_any(words, clean_kw, cutoff=0.65):
+        room_id = rooms_lower[best_room]
         return ("clean_V2", {"act": "start", "content": {"type": "freeClean", "value": f"1,{room_id}"}},
                 reply["clean_room"].format(room=best_room))
-    if _fuzzy_any(words, kw["dock"], cutoff=0.6):
+    if _fuzzy_any(words, kw["dock"], cutoff=0.78):
         return ("charge", {"act": "go"}, reply["dock"])
-    if _fuzzy_any(words, kw["stop"], cutoff=0.65):
+    if _fuzzy_any(words, kw["stop"], cutoff=0.78):
         return ("clean_V2", {"act": "stop"}, reply["stop"])
 
     # Light on/off must be checked before zamkni/odemkni below: "zapni"/"zapnout" and
@@ -194,41 +295,47 @@ def match_command(text: str) -> tuple[str, dict[str, Any], str] | None:
     light_kw = kw["light"]
     light_on_kw = kw["light_on"]
     light_off_kw = kw["light_off"]
-    if _fuzzy_any(words, light_kw, cutoff=0.6):
+    if _fuzzy_any(words, light_kw, cutoff=0.65):
         on_score = _fuzzy_best(words, light_on_kw)
         off_score = _fuzzy_best(words, light_off_kw)
-        if on_score >= 0.55 and on_score >= off_score:
+        if on_score >= 0.6 and on_score >= off_score:
             return ("setFillLight", {"level": 1, "videoMode": 1, "workMode": 1}, reply["light_on"])
-        if off_score >= 0.55:
-            return ("setFillLight", {"level": 1, "videoMode": 0, "workMode": 0}, reply["light_off"])
+        if off_score >= 0.6:
+            # Keep workMode=1 so Night Vision Supplementary Light stays enabled and the Auto button remains visible in Live View.
+            return ("setFillLight", {"level": 1, "videoMode": 0, "workMode": 1}, reply["light_off"])
 
-    if _fuzzy_any([w for w in words if w.startswith(cfg["lock_prefix"])], kw["lock"], cutoff=0.65):
+    lock_words = [w for w in words if not cfg["lock_prefix"] or w.startswith(cfg["lock_prefix"])]
+    unlock_words = [w for w in words if not cfg["unlock_prefix"] or w.startswith(cfg["unlock_prefix"])]
+    if _fuzzy_any(lock_words, kw["lock"], cutoff=0.72):
         return ("setChildLock", {"on": 1}, reply["lock"])
-    if _fuzzy_any([w for w in words if w.startswith(cfg["unlock_prefix"])], kw["unlock"], cutoff=0.65):
+    if _fuzzy_any(unlock_words, kw["unlock"], cutoff=0.72):
         return ("setChildLock", {"on": 0}, reply["unlock"])
 
-    if _fuzzy_any(words, kw["empty_bin"], cutoff=0.6):
+    if _fuzzy_any(words, kw["empty_bin"], cutoff=0.72):
         return ("stationAction", {"act": 1, "type": 1}, reply["empty_bin"])
 
-    has_mop = _fuzzy_any(words, kw["mop"], cutoff=0.6)
-    if has_mop and _fuzzy_any(words, kw["dry"], cutoff=0.6):
+    has_mop = _fuzzy_any(words, kw["mop"], cutoff=0.65)
+    if has_mop and _fuzzy_any(words, kw["dry"], cutoff=0.65):
         return ("stationAction", {"act": 1, "type": 2}, reply["dry"])
-    if has_mop and _fuzzy_any(words, kw["wash"], cutoff=0.6):
+    if has_mop and _fuzzy_any(words, kw["wash"], cutoff=0.65):
         return ("stationAction", {"act": 1, "type": 4}, reply["wash"])
 
-    if _fuzzy_any(words, kw["base"], cutoff=0.6) and _fuzzy_any(words, clean_kw, cutoff=0.6):
+    if _fuzzy_any(words, kw["base"], cutoff=0.65) and _fuzzy_any(words, clean_kw, cutoff=0.65):
         return ("stationAction", {"act": 1, "type": 3}, reply["base"])
 
-    if _fuzzy_any([w for w in words if not w.startswith(cfg["beep_exclude_prefix"])], kw["beep"], cutoff=0.6):
+    beep_excl = cfg["beep_exclude_prefix"]
+    beep_words = [w for w in words if not beep_excl or not w.startswith(beep_excl)]
+    if _fuzzy_any(beep_words, kw["beep"], cutoff=0.78):
         return ("playSound", {"sid": 30, "count": 1}, reply["beep"])
 
-    if _fuzzy_any(words, kw["faster"], cutoff=0.6):
+    if _fuzzy_any(words, kw["faster"], cutoff=0.76):
         return ("setSpeed", {"speed": 2}, reply["faster"])
-    if _fuzzy_any(words, kw["slower"], cutoff=0.6):
+    if _fuzzy_any(words, kw["slower"], cutoff=0.72):
         return ("setSpeed", {"speed": 0}, reply["slower"])
 
     # stricter than the rest: this one sends the robot through the whole home
-    if _fuzzy_any(words, clean_kw, cutoff=0.75):
+    # the verb alone is not enough: one garbled word must not set the robot off
+    if _fuzzy_any(words, clean_kw, cutoff=0.78) and set(words) & set(kw["whole_home"]):
         return ("clean_V2", {"act": "start", "content": {"type": "auto"}}, reply["clean_all"])
     return None
 
@@ -240,8 +347,16 @@ async def run(args: argparse.Namespace) -> int:
     auth_obj = {"with": "users", "userid": userid, "realm": "ecouser.net", "token": token, "resource": resource}
 
     from faster_whisper import WhisperModel
-    print(f"[whisper] loading model {args.whisper_model} ...")
-    model = WhisperModel(args.whisper_model, device="cpu", compute_type="int8")
+    rev_label = f"@{args.whisper_revision[:12]}" if args.whisper_revision else ""
+    print(f"[whisper] loading model {args.whisper_model}{rev_label} ...")
+    model_kwargs: dict[str, Any] = {
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": os.cpu_count() or 4,
+    }
+    if args.whisper_revision:
+        model_kwargs["revision"] = args.whisper_revision
+    model = WhisperModel(args.whisper_model, **model_kwargs)
 
     tmp_files: list[str] = []
     listen_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
@@ -343,19 +458,22 @@ async def run(args: argparse.Namespace) -> int:
         out_track = DeferredAudioTrack()
         audio_transceiver = pc.addTransceiver(out_track, direction="sendrecv")
 
-        cue = tts_to_wav(LANG["assistant"]["replies"]["listening"], args.voice, tmp_files)
+        cue = await asyncio.to_thread(tts_to_wav, LANG["assistant"]["replies"]["listening"], args.voice, tmp_files)
         cue_seconds = get_wav_duration(cue)
         cue_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
         tmp_files.append(cue_wav)
         subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", cue, "-af", "apad=pad_dur=2", cue_wav])
 
         recorder = MediaRecorder(listen_wav)
+        incoming_audio_track: list[Any] = []
 
         @pc.on("track")
         def _on_track(track: Any) -> None:
             print(f"[webrtc] incoming track kind={track.kind}")
             if track.kind == "audio":
-                recorder.addTrack(track)
+                incoming_audio_track.append(track)
+                if args.no_streaming_vad:
+                    recorder.addTrack(track)
 
         connected_ev = asyncio.Event()
 
@@ -417,29 +535,124 @@ async def run(args: argparse.Namespace) -> int:
         await asyncio.sleep(cue_seconds)
         audio_transceiver.sender.replaceTrack(out_track)
 
-        print(f"[listen] recording robot microphone for {args.listen_seconds:.1f}s — speak your command near the robot now ...")
-        await recorder.start()
-        await asyncio.sleep(args.listen_seconds)
-        await recorder.stop()
-        print(f"[listen] saved {listen_wav}")
-        if args.save_recording:
-            shutil.copyfile(listen_wav, args.save_recording)
+        # Drain any stale audio buffered in RemoteStreamTrack._queue while connecting / playing the cue.
+        for tr in incoming_audio_track:
+            q = getattr(tr, "_queue", None)
+            if q is not None:
+                drained = 0
+                while not q.empty():
+                    try:
+                        q.get_nowait()
+                        drained += 1
+                    except Exception:
+                        break
+                if drained:
+                    print(f"[listen] drained {drained} stale buffered audio frames")
 
-        print(f"[whisper] transcribing ({LANG['whisper_language']}) ...")
-        import wave
+        t_listen_start = time.monotonic()
         import numpy as np
-        mono16_path = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
-        tmp_files.append(mono16_path)
-        subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", listen_wav, "-ar", "16000", "-ac", "1", "-f", "wav", mono16_path])
-        with wave.open(mono16_path, "rb") as wf:
-            audio_np = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
-        # the microphone is mostly silent; without the voice filter Whisper invents text
-        segments, _info = model.transcribe(
-            audio_np, language=LANG["whisper_language"], beam_size=5,
-            vad_filter=True, condition_on_previous_text=False,
-        )
-        heard = " ".join(seg.text.strip() for seg in segments).strip()
-        print(f"[whisper] heard: {heard!r}")
+        audio_np: Any = None
+        vad_used = False
+        vad_speech_detected = True
+        if not args.no_streaming_vad:
+            if not incoming_audio_track:
+                print("[listen] WARN: no incoming audio track received from robot")
+                audio_np = np.zeros(0, dtype=np.float32)
+                vad_used = True
+                vad_speech_detected = False
+            else:
+                import av
+                import wave
+                from aiortc.mediastreams import MediaStreamError
+                vad_used = True
+                resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=16000)
+                no_speech_limit = min(args.no_speech_timeout, args.listen_seconds)
+                vad = StreamingVadDetector(
+                    _make_silero_step_fn(),
+                    end_silence_seconds=args.end_silence_seconds,
+                    no_speech_timeout=no_speech_limit,
+                    max_seconds=args.listen_seconds,
+                    min_seconds=args.min_listen_seconds,
+                )
+                tr = incoming_audio_track[0]
+                pcm_chunks: list[np.ndarray] = []
+                pending = np.zeros(0, dtype=np.float32)
+                print(
+                    f"[listen] streaming VAD (max {args.listen_seconds:.1f}s, "
+                    f"end silence {args.end_silence_seconds:.1f}s) — speak now ..."
+                )
+                while vad.stop_reason is None:
+                    elapsed_wall = time.monotonic() - t_listen_start
+                    remaining = args.listen_seconds - elapsed_wall
+                    if not vad.speech_detected:
+                        remaining = min(remaining, no_speech_limit - elapsed_wall)
+                    if remaining <= 0:
+                        vad.stop_reason = "no_speech_timeout" if not vad.speech_detected else "wall_timeout"
+                        break
+                    try:
+                        frame = await asyncio.wait_for(tr.recv(), timeout=remaining)
+                    except asyncio.TimeoutError:
+                        vad.stop_reason = "no_speech_timeout" if not vad.speech_detected else "wall_timeout"
+                        break
+                    except MediaStreamError:
+                        vad.stop_reason = "track_ended"
+                        break
+                    for rf in resampler.resample(frame):
+                        chunk = rf.to_ndarray().reshape(-1).astype(np.float32) / 32768.0
+                        pcm_chunks.append(chunk)
+                        pending = np.concatenate((pending, chunk))
+                        while len(pending) >= vad.window_samples:
+                            window, pending = pending[:vad.window_samples], pending[vad.window_samples:]
+                            if vad.push_window(window) is not None:
+                                break
+                        if vad.stop_reason is not None:
+                            break
+                vad_speech_detected = vad.speech_detected
+                audio_np = np.concatenate(pcm_chunks) if pcm_chunks else np.zeros(0, dtype=np.float32)
+                print(
+                    f"[listen] stopped ({vad.stop_reason}) after {time.monotonic() - t_listen_start:.2f}s "
+                    f"({len(audio_np) / 16000:.2f}s audio, speech={vad.speech_detected})"
+                )
+                if args.save_recording:
+                    with wave.open(args.save_recording, "wb") as wf:
+                        wf.setnchannels(1)
+                        wf.setsampwidth(2)
+                        wf.setframerate(16000)
+                        wf.writeframes((np.clip(audio_np, -1.0, 1.0) * 32767.0).astype(np.int16).tobytes())
+        else:
+            print(f"[listen] recording robot microphone for {args.listen_seconds:.1f}s — speak your command near the robot now ...")
+            await recorder.start()
+            await asyncio.sleep(args.listen_seconds)
+            await recorder.stop()
+            print(f"[listen] saved {listen_wav}")
+            if args.save_recording:
+                shutil.copyfile(listen_wav, args.save_recording)
+            import wave
+            mono16_path = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+            tmp_files.append(mono16_path)
+            subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", listen_wav, "-ar", "16000", "-ac", "1", "-f", "wav", mono16_path])
+            with wave.open(mono16_path, "rb") as wf:
+                audio_np = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+
+        print(f"[whisper] transcribing ({LANG['whisper_language']}, beam={args.beam_size}) ...")
+        t_stt = time.monotonic()
+        hotwords = build_hotwords(LANG, ROOMS)
+        if len(audio_np) == 0 or (vad_used and not vad_speech_detected):
+            heard = ""
+        else:
+            # the microphone is mostly silent; without the voice filter Whisper invents text
+            segments, _info = model.transcribe(
+                audio_np,
+                language=LANG["whisper_language"],
+                beam_size=args.beam_size,
+                temperature=0.0,
+                without_timestamps=True,
+                vad_filter=True,
+                condition_on_previous_text=False,
+                hotwords=hotwords,
+            )
+            heard = " ".join(seg.text.strip() for seg in segments).strip()
+        print(f"[whisper] heard: {heard!r} ({time.monotonic() - t_stt:.2f}s)")
 
         match = match_command(heard) if heard else None
         if match:
@@ -453,9 +666,11 @@ async def run(args: argparse.Namespace) -> int:
                 confirm_text = LANG["assistant"]["replies"]["command_failed"]
         else:
             confirm_text = LANG["assistant"]["replies"]["not_understood"].format(heard=heard) if heard else LANG["assistant"]["replies"]["heard_nothing"]
+            if heard and _fuzzy_any(re.findall(r"\w+", heard.lower()), LANG["assistant"]["keywords"]["clean"], cutoff=0.78):
+                confirm_text = LANG["assistant"]["replies"]["clean_which"]
 
         print(f"[speak] {confirm_text!r}")
-        wav_path = tts_to_wav(confirm_text, args.voice, tmp_files)
+        wav_path = await asyncio.to_thread(tts_to_wav, confirm_text, args.voice, tmp_files)
         duration = get_wav_duration(wav_path)
         player = MediaPlayer(wav_path)
         audio_transceiver.sender.replaceTrack(player.audio)
@@ -509,9 +724,20 @@ def main() -> int:
     ap.add_argument("--save-recording", default="", help="keep the recorded microphone audio in this WAV file")
     ap.add_argument("--lang", default=ecortc_lang.DEFAULT_LANG, choices=ecortc_lang.available())
     ap.add_argument("--listen-seconds", type=float, default=12.0)
-    ap.add_argument("--whisper-model", default="medium")
+    ap.add_argument("--end-silence-seconds", type=float, default=1.0, help="stop listening after this much silence post-speech")
+    ap.add_argument("--no-speech-timeout", type=float, default=8.0, help="stop listening if no speech starts within this time")
+    ap.add_argument("--min-listen-seconds", type=float, default=8.0,
+                    help="never stop earlier: the microphone stream lags and starts with the robot's own announcement")
+    ap.add_argument("--no-streaming-vad", action="store_true", help="disable streaming VAD early stop and record fixed window")
+    ap.add_argument("--beam-size", type=int, default=1)
+    ap.add_argument("--whisper-model", default=None, help="default: Apache-2.0 Czech model for cs, medium otherwise")
+    ap.add_argument("--whisper-revision", default=None, help="pin Hugging Face model revision (auto-pinned for default cs model)")
     args = ap.parse_args()
     apply_language(args.lang)
+    if args.whisper_model is None:
+        args.whisper_model = default_whisper_model(args.lang)
+        if args.whisper_revision is None:
+            args.whisper_revision = default_whisper_revision(args.lang)
     args.voice = args.voice or LANG["voice"]
     return asyncio.run(run(args))
 

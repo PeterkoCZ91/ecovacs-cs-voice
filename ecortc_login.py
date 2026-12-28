@@ -60,6 +60,17 @@ def robot_line(api: dict[str, Any]) -> str:
     return f"{name}:  --eid {api.get('did')} --er {api.get('resource')} --et {api.get('class')}"
 
 
+def device_verification_hint(*, has_login2: bool) -> str:
+    """Explain the known sendEmailVerifyCode 0003 failure on older deebot-client builds."""
+    if has_login2:
+        return ""
+    return (
+        "Note: your installed deebot-client does not support the current app sign-in flow "
+        "(use_login2). If sendEmailVerifyCode fails with code 0003, see "
+        "https://github.com/DeebotUniverse/client.py/issues/2053 and PR #2114."
+    )
+
+
 async def run(args: argparse.Namespace) -> int:
     try:
         import aiohttp
@@ -98,6 +109,9 @@ async def run(args: argparse.Namespace) -> int:
             except DeviceVerificationRequiredError:
                 if args.refresh:
                     raise
+                hint = device_verification_hint(has_login2=bool(extra))
+                if hint:
+                    print(hint, file=sys.stderr)
                 await auth.request_device_verification_code()
                 credentials = await auth.verify_device(input("Code sent to your e-mail: "))
 

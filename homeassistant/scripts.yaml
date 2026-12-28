@@ -18,9 +18,7 @@ deebot_clean_room:
         command: clean_V2
         params:
           act: start
-          content:
-            type: freeClean
-            value: "{{ passes | default(1) }},{{ room_id }}"
+          content: "{{ {'type': 'freeClean', 'value': (passes | default(1) | string) ~ ',' ~ (room_id | string)} }}"
 
 deebot_locate:
   alias: "DEEBOT: Play locate sound (sid=30)"
@@ -46,7 +44,7 @@ deebot_set_volume:
       data:
         command: setVolume
         params:
-          volume: "{{ volume | int(3) }}"
+          volume: "{{ volume | default(3) | int(3) }}"
 
 deebot_mop_extend_on:
   alias: "DEEBOT: Enable mop extend"
@@ -118,7 +116,7 @@ deebot_drying_duration:
       data:
         command: setDryingDuration
         params:
-          duration: "{{ minutes | int(120) }}"
+          duration: "{{ minutes | default(120) | int(120) }}"
 
 deebot_wash_mode_smart_temp:
   alias: "DEEBOT: Set mop wash to Intelligent Temp Control (mode=3)"
@@ -143,7 +141,7 @@ deebot_work_mode:
       data:
         command: setWorkMode
         params:
-          mode: "{{ mode | int(0) }}"
+          mode: "{{ mode | default(0) | int(0) }}"
 
 deebot_child_lock:
   alias: "DEEBOT: Toggle child lock"
@@ -157,4 +155,4 @@ deebot_child_lock:
       data:
         command: setChildLock
         params:
-          "on": "{{ enable | int(0) }}"
+          "on": "{{ enable | default(0) | int(0) }}"

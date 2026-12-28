@@ -347,6 +347,7 @@
       ],
       "beep": [
         "ozvi",
+        "ozvise",
         "ozvat",
         "pípni",
         "pipni",
@@ -370,6 +371,16 @@
         "tichý",
         "tichy",
         "ticho"
+      ],
+      "whole_home": [
+        "byt",
+        "bytu",
+        "všechno",
+        "vše",
+        "celý",
+        "celej",
+        "dům",
+        "doma"
       ]
     },
     "lock_prefix": "zam",
@@ -393,8 +404,23 @@
       "clean_all": "Dobře, uklízím celý byt.",
       "command_failed": "Promiň, příkaz se mi nepovedlo provést.",
       "listening": "Poslouchám.",
-      "not_understood": "Nerozuměla jsem. Slyšela jsem: {heard}",
-      "heard_nothing": "Nic jsem neslyšela."
+      "not_understood": "Nerozuměla jsem.",
+      "heard_nothing": "Nic jsem neslyšela.",
+      "clean_which": "Úklid celého bytu spustím, když řekneš ukliď byt."
     }
+  },
+  "teleop": {
+    "lang_attr": "cs",
+    "title": "DEEBOT Teleop",
+    "camera_alt": "Živá kamera",
+    "webrtc": "WebRTC",
+    "fps": "FPS",
+    "pos": "Pozice",
+    "state": "Stav",
+    "battery": "Baterie",
+    "errors": "Chyby",
+    "angle": "Úhel",
+    "stop": "STOP (Space)",
+    "hint": "Drž klávesu nebo tlačítko (pulz každých 0,30 s). Uvolnění nebo ztráta spojení automaticky pošle STOP."
   }
 }

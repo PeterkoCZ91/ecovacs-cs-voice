@@ -1,0 +1,425 @@
+{
+  "voice": "pl-PL-ZofiaNeural",
+  "whisper_language": "pl",
+  "announcer": {
+    "errors": {
+      "101": "Bateria jest prawie rozładowana.",
+      "102": "Robot nie stoi na podłodze, postaw go z powrotem.",
+      "103": "Koło napędowe jest zablokowane, sprawdź je proszę.",
+      "104": "Czujnik krawędzi jest zakurzony, wyczyść go proszę.",
+      "105": "Robot utknął, pomóż mu proszę.",
+      "106": "Szczotka boczna jest zużyta, wymień ją proszę.",
+      "107": "Pojemnik na kurz osiągnął koniec żywotności.",
+      "108": "Szczotka boczna jest zaplątana, oczyść ją proszę.",
+      "109": "Szczotka główna jest zaplątana, oczyść ją proszę.",
+      "110": "Pojemnik na kurz nie jest zamontowany, sprawdź go proszę.",
+      "111": "Zderzak jest zablokowany, sprawdź go proszę.",
+      "112": "Błąd czujnika laserowego, sprawdź go proszę.",
+      "113": "Szczotka główna jest zużyta, wymień ją proszę.",
+      "114": "Pojemnik na kurz jest pełny, opróżnij go proszę.",
+      "115": "Awaria baterii, sprawdź ją proszę.",
+      "116": "Czujniki antykolizyjne są zakurzone, oczyść je proszę.",
+      "117": "Błąd żyroskopu.",
+      "118": "Siatka filtra jest zatkana, wyczyść ją proszę.",
+      "119": "Błąd wentylatora, skontaktuj się z serwisem.",
+      "120": "Zbiornik OZMO Pro jest zablokowany, sprawdź go proszę.",
+      "121": "Płytka mopująca jest zablokowana, sprawdź ją proszę.",
+      "125": "Błąd zbiornika, skontaktuj się z serwisem.",
+      "126": "Zbiornik lub odświeżacz powietrza nie jest prawidłowo założony, sprawdź go proszę.",
+      "127": "Wałek myjący nie jest założony.",
+      "128": "Nakładki mopujące nie są prawidłowo założone, sprawdź je proszę.",
+      "129": "Nakładka mopująca jest zaplątana, sprawdź ją proszę.",
+      "132": "Mały pojemnik się zaplątał, sprawdź go proszę.",
+      "135": "Pojemnik na brudną wodę nie jest założony.",
+      "137": "Tacka ociekowa nie jest założona.",
+      "138": "Błąd pojemnika na brudną wodę robota.",
+      "201": "Filtr powietrza nie jest zainstalowany, sprawdź go proszę.",
+      "202": "Błąd ultradźwiękowego czujnika antykolizyjnego, skontaktuj się z serwisem.",
+      "203": "Błąd przedniego kółka, sprawdź je proszę.",
+      "204": "Koło napędowe wisi w powietrzu, przenieś robota na równe podłoże.",
+      "205": "Moduł sterylizacji jonowej wymaga czyszczenia.",
+      "206": "Moduł sterylizacji jonowej zgłasza nieprawidłowość, sprawdź go proszę.",
+      "207": "Błąd modułu sterylizacji jonowej, skontaktuj się z serwisem.",
+      "209": "Uwaga, błąd modułu nawigacji D-ToF.",
+      "210": "Błąd czujnika TrueMapping, sprawdź go proszę.",
+      "301": "Za mało wody w zbiorniku na czystą wodę, dolej ją proszę.",
+      "302": "Zbiornik na brudną wodę jest pełny, opróżnij go proszę.",
+      "303": "Zbiornik na czystą wodę nie jest założony, sprawdź go proszę.",
+      "304": "Zbiornik na brudną wodę nie jest założony, sprawdź go proszę.",
+      "305": "Tacka do mycia mopa jest zatkana, wyczyść ją proszę.",
+      "306": "Filtr tacki do mycia mopa nie jest założony, sprawdź go proszę.",
+      "307": "Błąd silnika stacji dokującej, skontaktuj się z serwisem.",
+      "308": "Błąd komunikacji, uruchom stację ponownie.",
+      "310": "Zamknij dokładnie pokrywę pojemnika na kurz.",
+      "311": "Worek na kurz nie jest prawidłowo założony, sprawdź go proszę.",
+      "312": "Wymień proszę worek na kurz.",
+      "314": "Moduł antybakteryjny lub obiegu wody jest odłączony.",
+      "315": "Moduł dopływu wody nie jest zainstalowany, sprawdź go proszę.",
+      "316": "Błąd tacki do mycia mopa, sprawdź ją proszę.",
+      "317": "Nie udało się uzupełnić zbiornika czystej wody, sprawdź go proszę.",
+      "318": "Zbiornik na brudną wodę jest pełny, sprawdź go proszę.",
+      "319": "Kończy się środek czyszczący, uzupełnij go proszę.",
+      "320": "Stacja bazowa odinstalowana.",
+      "321": "Błąd modułu czyszczenia gorącą wodą, skontaktuj się z serwisem.",
+      "322": "Brak czystej wody lub zbiornik na czystą wodę nie jest założony.",
+      "323": "Zbiornik na brudną wodę jest pełny lub nie jest założony.",
+      "601": "Szczotka boczna jest zaplątana, wyczyść ją proszę.",
+      "602": "Szczotka główna jest zaplątana, wyczyść ją proszę."
+    },
+    "unknown_error": "Uwaga, wystąpił błąd numer {code}.",
+    "low_battery": "Uwaga, poziom baterii wynosi {percent} procent.",
+    "robot_state": {
+      "cleaning": "Rozpoczynam sprzątanie.",
+      "idle": "Sprzątanie zakończone, jestem w spoczynku.",
+      "pause": "Sprzątanie wstrzymane.",
+      "goCharging": "Wracam do stacji ładującej.",
+      "mapping": "Rozpoczynam mapowanie.",
+      "moving": "Przemieszczam się.",
+      "video": "Uruchamiam tryb wideo.",
+      "mappointing": "Jadę do wybranego punktu.",
+      "patrolling": "Rozpoczynam patrol.",
+      "findPet": "Szukam zwierzaka.",
+      "drying": "Suszę mopa."
+    },
+    "robot_idle_from": {
+      "cleaning": "Sprzątanie zakończone, jestem w spoczynku.",
+      "pause": "Sprzątanie przerwane, jestem w spoczynku.",
+      "mapping": "Mapowanie zakończone.",
+      "moving": "Przejazd zakończony.",
+      "mappointing": "Dotarłem do wybranego punktu.",
+      "patrolling": "Patrol zakończony.",
+      "findPet": "Szukanie zwierzaka zakończone.",
+      "video": "Tryb wideo zakończony."
+    },
+    "station_state": {
+      "washing": "Myję mopa.",
+      "drying": "Suszę mopa.",
+      "emptying": "Opróżniam worek na kurz.",
+      "cooling": "Chłodzę mopa.",
+      "spinDrying": "Odwirowuję mopa.",
+      "acidWash": "Uruchamiam gruntowne mycie.",
+      "selfCleaning": "Czyszczę stację dokującą.",
+      "deebotSelfClean": "Uruchamiam samoczyszczenie.",
+      "goCharging": "Wracam do stacji ładującej.",
+      "goEmptying": "Wracam opróżnić worek na kurz.",
+      "goDrying": "Wracam wysuszyć mopa.",
+      "goSelfCleaning": "Wracam na samoczyszczenie.",
+      "goWashing": "Wracam umyć mopa."
+    },
+    "charging_started": "Jestem w doku i ładuję się.",
+    "funny": {
+      "robot_state": {
+        "cleaning": [
+          "Znowu do roboty, no to jadę.",
+          "Okruchy, drżyjcie. Ruszam do boju.",
+          "Mam nadzieję, że sprzątnęliście skarpetki z podłogi.",
+          "No dobrze, znowu ja muszę to odrobić.",
+          "Zróbcie sobie kawę, ja to tu ogarnę."
+        ],
+        "pause": [
+          "Przerwa. Gdybym pił kawę, to bym sobie zrobił.",
+          "Zatrzymano. Oby to nie była kolejna skarpetka.",
+          "Dobra, robię sobie chwilę przerwy."
+        ],
+        "goCharging": [
+          "Spadam do domu pod ładowarkę, kończy mi się prąd.",
+          "Idę się podpiąć do doku. Dajcie mi chwilę pożyć.",
+          "Kierunek dok. Dzisiejsza misja odhaczona."
+        ],
+        "mapping": [
+          "Mapuję mieszkanie. Schowajcie bałagan, żeby nie psuł statystyk.",
+          "Idę się tu rozejrzeć, żebym następnym razem w nic nie wjechał."
+        ],
+        "moving": [
+          "Przemieszczam się, zmiana lokalizacji.",
+          "Już jadę, tylko podnieście nogi."
+        ],
+        "video": [
+          "Uwaga, nagrywamy. Uśmiech proszę.",
+          "Kamera idzie, więc żadnych tajemnic."
+        ],
+        "patrolling": [
+          "Rozpoczynam patrol. Nikt się nie rusza.",
+          "Idę sprawdzić, czy wszystko tu jest w porządku."
+        ],
+        "findPet": [
+          "Szukam futrzaka. Gdzie znowu się schował?",
+          "Akcja poszukiwawcza rozpoczęta."
+        ]
+      },
+      "robot_idle_from": {
+        "cleaning": [
+          "Gotowe! Możecie bić brawo.",
+          "Odrobiłem swoje. Gdybym miał nogi, to bym je położył wyżej.",
+          "Sprzątanie zakończone. Przetrwałem bez straty szczotki.",
+          "I po robocie. Znowu wygląda tu jak z katalogu."
+        ],
+        "pause": [
+          "Sprzątanie odwołane. Zostawiam to na kiedy indziej.",
+          "To ja się zwijam, dobranoc."
+        ],
+        "mapping": [
+          "Mapa gotowa. Znam już każdy kąt."
+        ],
+        "moving": [
+          "Jestem na miejscu. Co dalej, szefie?"
+        ],
+        "video": [
+          "Koniec transmisji. Dziękuję za uwagę."
+        ]
+      },
+      "station_state": {
+        "washing": [
+          "Idę wyprać mopa, żeby tu nie śmierdzieć.",
+          "Spa w doku. Myje się mop.",
+          "Mop ma kąpiel, nie przeszkadzać."
+        ],
+        "drying": [
+          "Suszę mopa. Suszenie jak z salonu.",
+          "Teraz już tylko wysuszyć mopa i mam fajrant."
+        ],
+        "emptying": [
+          "Wrzucam łupy do worka. Lepiej nie patrzcie.",
+          "Opróżniam kurz. Ile wy tu znowu nakruszyliście?"
+        ],
+        "cooling": [
+          "Daję mopowi ostygnąć. Maszyny też mają swoje dni."
+        ],
+        "selfCleaning": [
+          "Sprzątam po sobie w doku. Kto inny miałby to zrobić."
+        ],
+        "goCharging": [
+          "Wracam na ładowarkę. Oby nikt mi tam nie stanął.",
+          "Spadam do doku, muszę podładować baterie."
+        ],
+        "goEmptying": [
+          "Jadę wysypać skarby do worka."
+        ],
+        "goWashing": [
+          "Jadę przepłukać mopa."
+        ],
+        "goDrying": [
+          "Jadę się wysuszyć."
+        ]
+      },
+      "charging_started": [
+        "Zaparkowany, piję prąd.",
+        "W doku! Nareszcie chwila oddechu.",
+        "Ładuję się. Czas na cyfrową drzemkę."
+      ],
+      "errors": {
+        "102": [
+          "Hej, nie stoję na podłodze! Postawcie mnie z powrotem."
+        ],
+        "105": [
+          "Utknąłem. Ratujcie mnie, proszę."
+        ],
+        "108": [
+          "Szczotka boczna coś złapała. Sprawdźcie ją proszę."
+        ],
+        "109": [
+          "Szczotka główna się zaplątała. Czyżby znowu kabel?"
+        ],
+        "209": [
+          "Czujnik D-ToF strajkuje, jadę na ślepo."
+        ],
+        "301": [
+          "Kończy się czysta woda. Nie jestem wielbłądem, dolejcie proszę."
+        ],
+        "302": [
+          "Zbiornik na brudną wodę jest pełny. Czas na opróżnienie."
+        ],
+        "312": [
+          "Worek na kurz jest pełny, poproszę nowy."
+        ],
+        "318": [
+          "Zbiornik na brudną wodę się przelewa, opróżnijcie go."
+        ],
+        "322": [
+          "Brakuje mi wody albo zbiornika. Tak nie umyję podłogi."
+        ],
+        "601": [
+          "Szczotka boczna jest zaplątana, potrzebuję uwolnienia."
+        ],
+        "602": [
+          "Szczotka główna jest zaplątana, potrzebuję uwolnienia."
+        ]
+      }
+    }
+  },
+  "assistant": {
+    "rooms": {
+      "lazienka": 0,
+      "łazienka": 0,
+      "lazienke": 0,
+      "łazienkę": 0,
+      "salon": 1,
+      "sypialnia": 2,
+      "sypialnie": 2,
+      "sypialnię": 2,
+      "kuchnia": 3,
+      "kuchnie": 3,
+      "kuchnię": 3
+    },
+    "keywords": {
+      "clean": [
+        "posprzątaj",
+        "posprzataj",
+        "odkurz",
+        "wyczyść",
+        "wyczysc",
+        "sprzątaj",
+        "sprzataj"
+      ],
+      "dock": [
+        "dok",
+        "doku",
+        "dokiem",
+        "dokować",
+        "dokowac",
+        "dokowanie",
+        "wracaj",
+        "wróć",
+        "wroc",
+        "ładuj",
+        "laduj",
+        "ładować",
+        "ladowac",
+        "ładowania",
+        "ladowania"
+      ],
+      "stop": [
+        "zatrzymaj",
+        "stop",
+        "stój",
+        "stoj"
+      ],
+      "light": [
+        "światło",
+        "swiatlo",
+        "światła",
+        "swiatla",
+        "lampkę",
+        "lampke"
+      ],
+      "light_on": [
+        "włącz",
+        "wlacz",
+        "zapal",
+        "zaświeć",
+        "zaswiec"
+      ],
+      "light_off": [
+        "wyłącz",
+        "wylacz",
+        "zgaś",
+        "zgas"
+      ],
+      "lock": [
+        "zablokuj",
+        "zablokować",
+        "zablokowac"
+      ],
+      "unlock": [
+        "odblokuj",
+        "odblokować",
+        "odblokowac"
+      ],
+      "empty_bin": [
+        "opróżnij",
+        "oproznij",
+        "worek",
+        "worka",
+        "pojemnik"
+      ],
+      "mop": [
+        "mop",
+        "mopa",
+        "mopem"
+      ],
+      "dry": [
+        "susz",
+        "wysusz",
+        "osusz"
+      ],
+      "wash": [
+        "umyj",
+        "wypierz",
+        "myj",
+        "pierz"
+      ],
+      "base": [
+        "bazę",
+        "baze",
+        "baza",
+        "bazy",
+        "stację",
+        "stacje",
+        "stacja",
+        "stacji"
+      ],
+      "beep": [
+        "odezwij",
+        "zapiszcz",
+        "pisknij",
+        "pipnij"
+      ],
+      "faster": [
+        "przyspiesz",
+        "szybciej"
+      ],
+      "slower": [
+        "zwolnij",
+        "wolniej",
+        "ciszej",
+        "cicho"
+      ],
+      "whole_home": [
+        "mieszkanie",
+        "dom",
+        "wszystko",
+        "wszędzie",
+        "całe"
+      ]
+    },
+    "lock_prefix": "zab",
+    "unlock_prefix": "odb",
+    "beep_exclude_prefix": "zapal",
+    "replies": {
+      "clean_room": "Dobrze, sprzątam {room}.",
+      "dock": "Dobrze, jadę do doku.",
+      "stop": "Dobrze, zatrzymuję się.",
+      "light_on": "Dobrze, włączam światło.",
+      "light_off": "Dobrze, wyłączam światło.",
+      "lock": "Dobrze, włączam blokadę rodzicielską.",
+      "unlock": "Dobrze, wyłączam blokadę rodzicielską.",
+      "empty_bin": "Dobrze, opróżniam worek.",
+      "dry": "Dobrze, suszę mopa.",
+      "wash": "Dobrze, myję mopa.",
+      "base": "Dobrze, czyszczę bazę.",
+      "beep": "Jestem tutaj!",
+      "faster": "Dobrze, przyspieszam.",
+      "slower": "Dobrze, zwalniam.",
+      "clean_all": "Dobrze, sprzątam całe mieszkanie.",
+      "command_failed": "Przepraszam, nie udało mi się wykonać polecenia.",
+      "listening": "Słucham.",
+      "not_understood": "Nie zrozumiałam.",
+      "heard_nothing": "Nic nie słyszałam.",
+      "clean_which": "Żeby posprzątać całe mieszkanie, powiedz posprzątaj mieszkanie."
+    }
+  },
+  "teleop": {
+    "lang_attr": "pl",
+    "title": "DEEBOT Teleop",
+    "camera_alt": "Kamera na żywo",
+    "webrtc": "WebRTC",
+    "fps": "FPS",
+    "pos": "Pozycja",
+    "state": "Stan",
+    "battery": "Bateria",
+    "errors": "Błędy",
+    "angle": "Kąt",
+    "stop": "STOP (Space)",
+    "hint": "Przytrzymaj klawisz lub przycisk (puls co 0,30 s). Puszczenie lub utrata połączenia automatycznie wysyła STOP."
+  }
+}

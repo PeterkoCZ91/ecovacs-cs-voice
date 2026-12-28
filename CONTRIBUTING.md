@@ -50,6 +50,7 @@ To add your own language, follow [`docs/LANGUAGES.md`](docs/LANGUAGES.md).
 - Never log, print, or commit a JWT, device EID/ER, IP address, or any other credential/PII.
   `TokenManager` and `ecortc_token_watch.py` print expiry status, never the token value —
   follow that pattern for anything else that touches the token.
+- Keep `README.md` and `README.cs.md` in sync (same `##` heading count/order and identical command blocks); `tests/test_readme_parity.py` enforces this.
 - Keep documentation and examples anonymized: placeholder IDs (`<ROBOT_EID>`, `xxxxxxxx`, the
   all-zero UUID), no real tokens, no real local IPs or hostnames.
 - Before committing, double-check `git diff --staged` for anything matching a real token, IP,

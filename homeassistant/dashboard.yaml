@@ -1,5 +1,6 @@
 # Minimal Lovelace dashboard card for Ecovacs DEEBOT X9 Pro Omni
 # Replace vacuum.my_deebot and sensor.my_deebot_* with your actual entity IDs.
+# Note: sensor.*_error and sensor.*_wi_fi_rssi are disabled by default in HA; enable them in Settings -> Devices & Services -> Ecovacs.
 
 type: vertical-stack
 cards:
@@ -17,7 +18,7 @@ cards:
       - entity: sensor.my_deebot_battery
       - entity: sensor.my_deebot_station_state
       - entity: sensor.my_deebot_error
-      - entity: sensor.my_deebot_rssi_wifi
+      - entity: sensor.my_deebot_wi_fi_rssi
   - type: grid
     columns: 3
     square: false
@@ -26,20 +27,20 @@ cards:
         name: Wash Mop
         icon: mdi:water-sync
         tap_action:
-          action: call-service
-          service: script.deebot_station_wash
+          action: perform-action
+          perform_action: script.deebot_station_wash
       - type: button
         name: Dry Mop
         icon: mdi:fan
         tap_action:
-          action: call-service
-          service: script.deebot_station_dry
+          action: perform-action
+          perform_action: script.deebot_station_dry
       - type: button
         name: Empty Dust
         icon: mdi:delete-empty
         tap_action:
-          action: call-service
-          service: script.deebot_station_empty
+          action: perform-action
+          perform_action: script.deebot_station_empty
   - type: picture-entity
     entity: image.my_deebot_map
     show_state: false

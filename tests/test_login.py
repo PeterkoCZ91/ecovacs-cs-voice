@@ -39,6 +39,12 @@ class LoginHelperTests(unittest.TestCase):
     def test_missing_account_file(self):
         self.assertEqual(ecortc_login.load_account("/nonexistent/account.json"), {})
 
+    def test_device_verification_hint_mentions_issue_2053(self):
+        msg = ecortc_login.device_verification_hint(has_login2=False)
+        self.assertIn("2053", msg)
+        self.assertIn("use_login2", msg)
+        self.assertEqual(ecortc_login.device_verification_hint(has_login2=True), "")
+
 
 if __name__ == "__main__":
     unittest.main()
