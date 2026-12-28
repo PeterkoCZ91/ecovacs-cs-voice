@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import sys
 import unittest
@@ -264,11 +265,10 @@ class FalsePositiveAndVadTest(unittest.TestCase):
             m.ROOMS.update(old_rooms)
 
     def test_silero_step_fn_if_faster_whisper_installed(self) -> None:
-        try:
-            import faster_whisper  # noqa: F401
-            import numpy as np
-        except ImportError:
+        if not all(importlib.util.find_spec(name) for name in ("faster_whisper", "numpy")):
             self.skipTest("faster_whisper not installed in this venv")
+        import numpy as np
+
         step = m._make_silero_step_fn()
         prob = step(np.zeros(512, dtype=np.float32))
         self.assertIsInstance(prob, float)

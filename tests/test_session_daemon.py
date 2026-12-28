@@ -1,3 +1,4 @@
+import importlib.util
 import asyncio
 import contextlib
 import io
@@ -308,10 +309,7 @@ class TestSilenceQueueAudioTrack(unittest.TestCase):
         self.assertFalse(track.is_playing)
 
     def test_make_silence_frame_if_av_available(self) -> None:
-        try:
-            import av  # noqa: F401
-            import numpy  # noqa: F401
-        except ImportError:
+        if not all(importlib.util.find_spec(name) for name in ("av", "numpy")):
             self.skipTest("av/numpy not installed")
         frame = sd.make_silence_frame(1920)
         self.assertEqual(frame.sample_rate, 48000)
