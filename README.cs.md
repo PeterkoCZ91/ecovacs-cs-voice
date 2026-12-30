@@ -71,7 +71,7 @@ Ecovacs nenabízí české (`cs-CZ`) hlasové balíčky v oficiální aplikaci a
 
 ## Co potřebuješ
 
-Robot Ecovacs s živým videem (vyvíjeno pro X9 Pro Omni, na ostatních neotestováno), vlastní účet Ecovacs a počítač s Pythonem. Firmware robota se nijak nemění.
+Robot Ecovacs s živým videem (vyvíjeno pro X9 Pro Omni; mluvení ověřeno i na [X11 OmniCyclone](docs/X11.md), ostatní neotestované), vlastní účet Ecovacs a počítač s Pythonem. Firmware robota se nijak nemění.
 
 ## Požadavky
 

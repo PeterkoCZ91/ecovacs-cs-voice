@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project does not yet follow strict Semantic Versioning tags/releases; versions below
 correspond to the `version` field in `pyproject.toml` at each point in history.
 
+## [Unreleased]
+
+### Added
+- `docs/X11.md`: DEEBOT X11 OmniCyclone notes (speech, read commands, diagnostics fields, quick mapping, room cleaning).
+
 ## [0.3.0] - 2026-12-28
 
 ### Changed

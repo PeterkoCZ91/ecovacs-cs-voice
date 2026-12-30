@@ -105,7 +105,9 @@ Verified across `EcoWebRTCClient.smali`, `EcoWebRTCAudio.smali`, `AudioCallState
 
 ---
 
-## 5. Deep-Dive Tasks & X11 Readiness Checklist
+## 5. Checklist for a new model
+
+Results for the X11 are in [X11.md](X11.md).
 
 When a newer Kepler-based robot (e.g. **DEEBOT X11**) arrives, run through this checklist in order:
 

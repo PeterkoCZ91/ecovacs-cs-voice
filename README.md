@@ -71,7 +71,7 @@ Ecovacs does not ship Czech (`cs-CZ`) voice packs in the official mobile app or 
 
 ## What you need
 
-An Ecovacs robot with live video (built for the X9 Pro Omni, untested on others), your own Ecovacs account, and a computer that can run Python. The robot's firmware is not modified, and you get a robot that announces its status in your language.
+An Ecovacs robot with live video (built for the X9 Pro Omni; speech also verified on the [X11 OmniCyclone](docs/X11.md), others untested), your own Ecovacs account, and a computer that can run Python. The robot's firmware is not modified, and you get a robot that announces its status in your language.
 
 ## Requirements
 
