@@ -165,6 +165,8 @@ ID místností upravíš přes `ECOROBOT_ROOMS_JSON='{"koupelna": 0, "kuchyne": 
 - **MQTT signalizace (`mq-eu.ecouser.net:443`):** používá privátní CA (`ECOVACS CA`) a odmítá wildcard `#`; odebírej přesné `iot/atr/+/{did}/{class}/{res}/j` s resource z podepsaného claimu `r` v JWT.
 - **Tip k hlasitosti:** `setVolume` (`{"volume": 3}` z `10`) udrží řeč dobře slyšitelnou, aniž by byla zbytečně hlasitá.
 
+**Máš jiný model?** Budeme rádi, když ho otestuješ a pošleš data: `ecortc_diag.py --share` vypíše anonymizovaný report, viz [CONTRIBUTING.md](CONTRIBUTING.md#test-another-model-and-share-the-data).
+
 ## Testy
 
 ```bash

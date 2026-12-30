@@ -4,6 +4,20 @@ This is a small, unofficial reverse-engineering toolkit maintained as a personal
 project. Contributions (issues, PRs, phrase/error-code corrections) are welcome, but please
 keep the scope and privacy posture below in mind.
 
+## Test another model and share the data
+
+Only the X9 Pro Omni and, partly, the [X11 OmniCyclone](docs/X11.md) have been tried. Results from any other
+Ecovacs model are very welcome. Run the read-only diagnostic with `--share` and attach the output to an issue:
+
+```bash
+.venv/bin/python ecortc_diag.py --eid <ROBOT_EID> --er <ROBOT_ER> --et <CLASS> --share > report.json
+```
+
+`--share` drops voice history, clean logs, maps, positions and Matter data, and redacts serial numbers, MAC and IP
+addresses and device IDs. It cannot know everything a new model may return, so **read `report.json` before you
+post it**. Please also say what worked (speech, maps, room cleaning) and the firmware version. Do not post Ecovacs
+files (firmware, voice packs, app bundles).
+
 ## Getting started
 
 ```bash

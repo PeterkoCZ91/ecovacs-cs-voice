@@ -9,6 +9,7 @@ correspond to the `version` field in `pyproject.toml` at each point in history.
 ## [Unreleased]
 
 ### Added
+- `ecortc_diag.py --share`: anonymized report for bug reports from other models; also reads `getStationState`.
 - `docs/X11.md`: DEEBOT X11 OmniCyclone notes (speech, read commands, diagnostics fields, quick mapping, room cleaning).
 
 ## [0.3.0] - 2026-12-28

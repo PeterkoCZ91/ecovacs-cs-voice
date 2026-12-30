@@ -165,6 +165,8 @@ Customize room IDs via `ECOROBOT_ROOMS_JSON='{"koupelna": 0, "kuchyne": 1}'`.
 - **MQTT signaling (`mq-eu.ecouser.net:443`):** uses a private CA (`ECOVACS CA`) and rejects `#` wildcards; subscribe to exact `iot/atr/+/{did}/{class}/{res}/j` using the JWT's signed `r` claim as resource.
 - **Volume tip:** `setVolume` (`{"volume": 3}` out of `10`) keeps speech comfortably audible without being overly loud.
 
+**Own another model?** Test reports are welcome: `ecortc_diag.py --share` prints an anonymized report, see [CONTRIBUTING.md](CONTRIBUTING.md#test-another-model-and-share-the-data).
+
 ## Tests
 
 ```bash

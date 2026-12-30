@@ -30,6 +30,25 @@ class TestDiag(unittest.TestCase):
         # Real Zstd-compressed "[]" sample observed in onMapSet_V2
         self.assertEqual(d.decode_b64_zstd("KLUv/SACEQAAW10="), [])
 
+    def test_anonymize_report(self) -> None:
+        report = {
+            "et": "huhcip",
+            "commands": {
+                "getFWInfo": {"data": {"sn": "E0AAAAAAAAAAAAAAAAAA", "mac": "AA:BB:CC:DD:EE:FF", "ver": "1.84.0"}},
+                "getPos": {"data": {"deebotPos": {"x": 1}}},
+                "getError": {"data": {"note": "robot my-eid at 192.0.2.7"}},
+            },
+            "module_detail": {"r_time": {"data": {"content": '{"ssid": "HomeNet", "battery_level": 100}'}}},
+            "voice_records": {"data": ["private speech"]},
+            "clean_logs": {"data": [{"did": "my-eid"}]},
+        }
+        out = d.anonymize_report(report, ("my-eid",))
+        text = repr(out)
+        for leak in ("E0AAAA", "AA:BB", "HomeNet", "my-eid", "192.0.2.7", "private speech", "getPos", "clean_logs"):
+            self.assertNotIn(leak, text)
+        self.assertIn("1.84.0", text)
+        self.assertIn("battery_level", text)
+
 
 if __name__ == "__main__":
     unittest.main()

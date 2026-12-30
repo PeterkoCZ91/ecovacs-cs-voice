@@ -12,6 +12,7 @@ import argparse
 import base64
 import datetime as dt
 import json
+import re
 import subprocess
 import time
 import urllib.error
@@ -56,6 +57,53 @@ def decode_jwt_uid(token: str) -> str | None:
         return claims.get("u")
     except Exception:
         return None
+
+
+# --share: what leaves the machine when someone posts a report in an issue.
+SHARE_SECTIONS = ("et", "commands", "lifespan", "module_detail", "fault_history")
+SHARE_DROP_COMMANDS = {"getPos"}  # coordinates inside the owner's home
+SHARE_REDACT_KEYS = {
+    "sn", "mac", "did", "eid", "er", "resource", "ssid", "bssid", "ip", "wifi", "uid", "userid",
+    "token", "mid", "cid", "name", "nick", "qrcode", "pairingcode", "homeid",
+}
+SHARE_REDACT_PATTERNS = (
+    r"(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}",  # MAC
+    r"(?:\d{1,3}\.){3}\d{1,3}",  # IPv4
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",  # UUID
+    r"E0[0-9A-Z]{18}",  # robot serial number
+)
+REDACTED = "<redacted>"
+
+
+def _scrub(value: Any, secrets: tuple[str, ...]) -> Any:
+    if isinstance(value, dict):
+        return {
+            k: REDACTED if str(k).lower() in SHARE_REDACT_KEYS else _scrub(v, secrets)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_scrub(v, secrets) for v in value]
+    if not isinstance(value, str):
+        return value
+    if value[:1] in "{[":  # getModuleDetail nests JSON inside strings
+        try:
+            return json.dumps(_scrub(json.loads(value), secrets), ensure_ascii=False)
+        except ValueError:
+            pass
+    for secret in secrets:
+        if secret:
+            value = value.replace(secret, REDACTED)
+    for pattern in SHARE_REDACT_PATTERNS:
+        value = re.sub(pattern, REDACTED, value)
+    return value
+
+
+def anonymize_report(report: dict[str, Any], secrets: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Keep only shareable sections and redact identifiers in them."""
+    out = {k: report[k] for k in SHARE_SECTIONS if k in report}
+    if "commands" in out:
+        out["commands"] = {k: v for k, v in out["commands"].items() if k not in SHARE_DROP_COMMANDS}
+    return _scrub(out, secrets)
 
 
 def ngiot_get(token: str, eid: str, et: str, er: str, apn: str, data: dict[str, Any]) -> dict[str, Any]:
@@ -239,6 +287,7 @@ def main() -> int:
     ap.add_argument("--dump-map", default="", help="optional path to save Zstd-decoded /app/dln/api/device/map/all JSON")
     ap.add_argument("--save-dict", default="", help="optional path to save maintenanceTesting dictionary JSON")
     ap.add_argument("--json", action="store_true", help="output full JSON report")
+    ap.add_argument("--share", action="store_true", help="output an anonymized JSON report that can be attached to an issue")
     args = ap.parse_args()
 
     token = open(args.token_file, "r", encoding="utf-8").read().strip()
@@ -257,6 +306,7 @@ def main() -> int:
         "getFWInfo",
         "getOta",
         "getStationInfo",
+        "getStationState",
         "getTotalStats",
     ):
         res = ngiot_get(token, args.eid, args.et, args.er, apn, {})
@@ -309,6 +359,11 @@ def main() -> int:
         with open(args.save_dict, "w", encoding="utf-8") as fh:
             json.dump(mt, fh, ensure_ascii=False, indent=2)
         report["saved_dict"] = args.save_dict
+
+    if args.share:
+        shared = anonymize_report(report, (token, args.eid, args.er, decode_jwt_uid(token) or ""))
+        print(json.dumps(shared, ensure_ascii=False, indent=2))
+        return 0
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
